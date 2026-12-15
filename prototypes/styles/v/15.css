@@ -1,0 +1,96 @@
+/* 15 點陣畫布：點狀格線畫布上浮著大小不一的白卡片，卡片名稱寫在卡片外的左上方，像設計軟體的工作區。 */
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap");
+:root{
+  --page:#F3F4F6;--bg:#FFFFFF;--surface:#F4F5F7;--border:#E4E6EA;
+  --ink:#1C1E23;--muted:#5F646D;--faint:#9097A1;--accent:#C2255C;
+  --hover:#F4F5F7;--sel:#FBE3EC;--black:#EDEEF1;--shade:rgb(28 30 35 / 46%);
+  --font:"Outfit","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --card:0 1px 2px rgb(0 0 0 / 6%),0 8px 24px rgb(30 35 45 / 8%);
+}
+body{background:var(--page) radial-gradient(circle,#C8CCD3 1px,transparent 1.4px) 0 0/20px 20px;font-family:var(--font)}
+button{border-radius:8px;font-weight:500}
+.primary,.primary:disabled{background:var(--accent);color:#fff}
+.outline{background:var(--bg);border-color:var(--border)}
+.outline:hover{border-color:var(--accent);color:var(--accent);background:var(--bg)}
+.tint{background:var(--accent);color:#fff;border:0}
+.tint:hover{filter:brightness(1.08)}
+
+/* 頁首：貼齊上緣的白色工具列 */
+header{background:var(--bg);border-bottom:1px solid var(--border)}
+.v15 .bar{width:auto;height:56px;padding:0 24px}
+.brand{font:600 20px var(--font);letter-spacing:-.01em}
+.brand svg{color:var(--accent);width:26px;height:26px}
+#filename{font-size:14px;font-weight:500}
+#sample{border-radius:999px;background:var(--sel);color:var(--accent);border:0;font-weight:500;padding:1px 9px}
+
+/* 卡片與卡片名稱 */
+.v15 main{width:auto;margin:0;padding:40px 40px 0;gap:32px}
+.v15 main>:is(#preview,aside,.summary,.timeline,#frameIndex){position:relative;background:var(--bg);border:0;border-radius:12px;box-shadow:var(--card);overflow:visible}
+#preview::before,.v15 aside::before,.v15 main>.summary::before,.tools h2,.v15 #frameIndex .row{position:absolute;left:2px;top:-25px;font-size:13px;font-weight:500;color:var(--muted);line-height:20px}
+#preview::before{content:"預覽"}
+.v15 aside::before{content:"剪輯工具"}
+.v15 main>.summary::before{content:"影片資訊"}
+.v15 #frameIndex .row{right:2px;left:2px}
+#frameIndex h2,.tools h2{font-size:13px;font-weight:500;color:var(--muted)}
+.tools h2 svg{display:none}
+#frameIndex small{font-size:12px;color:var(--muted)}
+
+/* 預覽 */
+.v15 #preview{padding:10px 10px 0}
+#stage{border-radius:8px;background:var(--black)}
+#loading{color:var(--muted)}
+.controls{height:54px;padding:0 6px}
+#now{font-weight:600}
+#play{background:var(--accent);color:#fff;width:42px;height:42px}
+input[type=range]{background:linear-gradient(to right,var(--accent) var(--fill,0%),var(--border) 0)}
+input[type=range]::-webkit-slider-thumb{background:var(--bg);border:2px solid var(--accent);width:14px;height:14px}
+
+/* 剪輯工具 */
+nav{margin:12px 12px 0;border:0;background:var(--surface);border-radius:8px;padding:3px}
+nav button{height:36px;border-radius:6px;font-size:14px}
+nav button[aria-pressed=true]{background:var(--bg);color:var(--accent);box-shadow:0 1px 3px rgb(28 30 35 / 12%)}
+.v15 .panel{padding:16px 18px 18px;gap:12px}
+h2{font-weight:600}
+input:not([type=range]){border-radius:6px;background:var(--surface);border-color:transparent;font-weight:500}
+input:not([type=range]):focus{border-color:var(--accent);background:var(--bg);outline:0}
+.fields input{font-size:17px}
+.duration{border-bottom:1px dashed var(--border)}
+[data-ratio][aria-pressed=true]{background:var(--sel);color:var(--accent);border-color:var(--accent)}
+
+/* 畫面索引 */
+.v15 #frameIndex{padding:10px;gap:0}
+.v15 .frameGrid{gap:8px}
+.frameGrid button{border-radius:6px}
+.frameGrid span{border-radius:4px;font-size:11px}
+.frameGrid button:hover{outline-color:var(--accent)}
+
+/* 影片資訊 */
+.v15 main>.summary{padding:12px 18px}
+
+/* 時間軸 */
+.v15 .timeline{padding:10px 10px 12px}
+.tools{padding:0 6px 10px}
+.tools #split{border-color:var(--border)}
+#strip{border-radius:8px}
+#wave{background:var(--sel)}
+#selection{border-block-width:2px}
+#selection i{width:12px}
+#inHandle{border-radius:6px 0 0 6px}
+#outHandle{border-radius:0 6px 6px 0}
+#head,#head:before{background:var(--ink)}
+footer{margin:0;padding:0 4px}
+dialog{border:0;border-radius:12px;box-shadow:var(--card)}
+#toast{border-radius:8px}
+@media(max-width:980px){.v15 main{padding:36px 16px 0;gap:40px}}
+@media(max-width:600px){.v15 .bar{height:auto;padding:8px 16px}}
+
+@media(min-width:981px){
+  .v15 main{grid-template-columns:236px minmax(0,1fr) 316px;grid-template-rows:auto auto auto;
+    grid-template-areas:"fr p a" "t t i" "f f f";gap:44px 32px}
+  .v15 #frameIndex{align-self:start;margin-top:64px}
+  .v15 aside{align-self:start}
+  .v15 main>.summary{align-self:start;margin-right:28px}
+  .v15 .timeline{margin-left:72px}
+  #stage{min-height:0;max-height:none}
+  .v15 .frameGrid{grid-template-columns:1fr 1fr}
+}

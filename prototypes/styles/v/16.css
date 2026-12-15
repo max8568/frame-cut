@@ -1,0 +1,123 @@
+/* 16 包浩斯：紅黃藍三原色配 2px 黑線；頁首改成左側黃色直條，播放鍵是紅色圓形，只用圓形、方形、三角形。 */
+:root{
+  --page:#FFFFFF;--bg:#FFFFFF;--surface:#F4F4F0;--border:#1A1A1A;
+  --ink:#1A1A1A;--muted:#474747;--faint:#7A7A7A;--accent:#1F4E9C;
+  --red:#E63A2E;--yellow:#F5C116;--blue:#1F4E9C;
+  --hover:#FFF3C4;--sel:#FFF0B8;--black:#EEEEE8;--shade:rgb(26 26 26 / 50%);
+  --font:"Century Gothic","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+body{font:15px/1.55 var(--font)}
+h2,nav button,.panel>button,.primary,.outline,.tint{font-family:"Century Gothic","Noto Sans TC","Microsoft JhengHei",sans-serif;font-weight:700}
+h2{font-weight:900}
+button{border-radius:0;font-weight:700}
+.primary,.outline,.tint{border:2px solid var(--ink);min-height:40px}
+.primary,.primary:disabled{background:var(--red);color:#000}
+.outline{background:var(--bg)}
+.outline:hover{background:var(--yellow)}
+.tint{background:var(--blue);color:#fff}
+.tint:hover{filter:none;background:#183F80}
+
+/* 頁首（窄螢幕仍在上方）*/
+header{background:var(--yellow);border-bottom:2px solid var(--ink)}
+.brand{font:700 20px var(--font);letter-spacing:-.02em}
+.brand svg{color:var(--ink)}
+.divider{background:var(--ink);width:2px}
+#filename{font-weight:700}
+#sample{border-radius:0;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:700}
+.actions #undo,.actions #redo{border-radius:50%;width:38px;height:38px;border:2px solid var(--ink);background:var(--bg)}
+.actions #undo:disabled,.actions #redo:disabled{opacity:.45}
+#export{border-color:#000}
+
+/* 預覽 */
+#stage{border-radius:0;background:var(--black);border:2px solid var(--ink)}
+#loading{color:var(--muted)}
+.controls{height:70px;padding-top:10px}
+.clock{color:var(--ink);font-size:15px}
+#now{font-size:20px;font-weight:700}
+#play{width:56px;height:56px;border-radius:50%;background:var(--red);color:#000}
+#play svg{width:22px;height:22px}
+.transport{gap:16px}
+.transport button:not(#play){width:40px;height:40px;border:2px solid var(--ink);border-radius:0}
+.transport button:not(#play):hover{background:var(--yellow)}
+input[type=range]{height:6px;border-radius:0;background:linear-gradient(to right,var(--ink) var(--fill,0%),#DDDDD6 0)}
+input[type=range]::-webkit-slider-thumb{width:14px;height:14px;border-radius:0;background:var(--blue)}
+
+/* 剪輯工具 */
+aside,.timeline{border:2px solid var(--ink);border-radius:0}
+nav{border-bottom:2px solid var(--ink)}
+nav button{height:54px;font-size:15px;color:var(--ink);gap:8px}
+nav button+button{border-left:2px solid var(--ink)}
+nav button[aria-pressed=true]{background:var(--yellow);color:var(--ink);box-shadow:none}
+.v16 .panel{padding:18px 20px;gap:13px}
+.panel .row h2{display:flex;align-items:center;gap:10px;font-size:17px}
+#timePanel h2::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--red)}
+#cropPanel h2::before{content:"";width:15px;height:15px;background:var(--blue)}
+label{color:var(--muted)}
+input:not([type=range]){border:2px solid var(--ink);border-radius:0;background:var(--bg);font-weight:700}
+input:not([type=range]):focus{outline:3px solid var(--blue);outline-offset:0}
+.fields input{font-size:18px}
+.fields button{color:var(--ink)}
+.duration{border-bottom:2px solid var(--ink)}
+.duration strong{font-size:18px}
+#ratios button{border:2px solid var(--ink)}
+[data-ratio][aria-pressed=true]{background:var(--yellow);color:var(--ink);border:2px solid var(--ink)}
+
+/* 影片資訊 */
+.v16 main>.summary{border:2px solid var(--ink);border-radius:0;background:var(--bg);padding:12px 18px;position:relative}
+.v16 main>.summary::after{content:"";position:absolute;right:-2px;top:-2px;width:0;height:0;border-style:solid;border-width:0 34px 34px 0;border-color:transparent var(--blue) transparent transparent}
+.summary thead{color:var(--ink);font-weight:700}
+.summary tbody th{color:var(--muted)}
+.summary td{font-weight:700}
+.sourceDetails{border-top:2px solid var(--ink)}
+
+/* 時間軸 */
+.v16 .timeline{padding:12px 12px 15px}
+.tools h2{align-items:center;gap:10px;font-size:17px}
+.tools h2 svg{display:none}
+.tools h2::before{content:"";width:18px;height:16px;background:var(--yellow);clip-path:polygon(50% 0,100% 100%,0 100%);box-shadow:none}
+.tools #split{border:2px solid var(--ink);min-height:34px}
+.zoom button{border-radius:50%;width:34px;height:34px;padding:0}
+#strip{border-radius:0;outline:2px solid var(--ink)}
+#wave{background:var(--bg)}
+#frames b{background:var(--yellow);width:5px;box-shadow:0 0 0 2px var(--ink)}
+#selection{border-block:3px solid var(--ink);box-shadow:0 0 0 20000px rgb(255 255 255 / 55%)}
+#selection i{background:var(--yellow);border:2px solid var(--ink);width:14px}
+#selection i:after{background:var(--ink)}
+#inHandle,#outHandle{border-radius:0}
+#head{background:var(--red);width:3px;box-shadow:none}
+#head:before{background:var(--red);clip-path:none;border-radius:50%;width:16px;height:16px;left:-7px;top:-7px}
+footer{margin:0}
+footer,footer button{color:var(--muted)}
+dialog{border:2px solid var(--ink);border-radius:0}
+#toast{border-radius:0}
+
+@media(min-width:981px){
+  /* 左側黃色直條 */
+  .v16{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:start}
+  .v16>header{grid-column:1;grid-row:1;position:sticky;top:0;height:100vh;border-bottom:0;border-right:2px solid var(--ink)}
+  .v16 .bar{width:auto;height:100%;margin:0;flex-direction:column;padding:18px 0 16px;gap:14px}
+  .v16 .brand{flex-direction:column;gap:6px;font-size:13px;letter-spacing:0}
+  .v16 .brand svg{width:40px;height:40px}
+  .v16 .bar>.divider{width:40px;height:2px;margin:0}
+  .v16 #filename{writing-mode:vertical-rl;max-height:30vh;font-size:16px;letter-spacing:.08em}
+  .v16 #sample{font-size:12px;padding:1px 5px}
+  .v16 .actions{margin:auto 0 0;flex-direction:column;gap:10px}
+  .v16 .actions .divider{width:40px;height:2px;margin:2px 0}
+  .v16 .actions button{flex-direction:column;gap:3px;font-size:12px}
+  .v16 #undo::after{content:"復原";font-size:11px}
+  .v16 #redo::after{content:"重做";font-size:11px}
+  .v16 .actions #undo,.v16 .actions #redo{width:auto;height:auto;border:0;background:none;border-radius:0;padding:0;gap:3px}
+  .v16 .actions #undo svg,.v16 .actions #redo svg{width:40px;height:40px;padding:8px;border:2px solid var(--ink);border-radius:50%;background:var(--bg)}
+  .v16 .actions #undo:hover,.v16 .actions #redo:hover{background:none}
+  .v16 .actions #undo:hover svg,.v16 .actions #redo:hover svg{background:var(--hover)}
+  .v16 .actions .outline,.v16 .actions .primary{width:68px;height:68px;padding:0;margin:0;font-size:12px;white-space:normal;line-height:1.2}
+  .v16 main{grid-column:2;grid-row:1;width:auto;margin:26px 32px 0;
+    grid-template-columns:minmax(0,1fr) 330px;grid-template-areas:"p a" "t i" "f f";gap:24px 26px}
+  #stage{height:clamp(300px,calc(100vh - 420px),560px);max-height:none;min-height:0;aspect-ratio:auto}
+  .v16 nav button{height:60px;font-size:16px}
+  .v16 .panel{gap:16px;padding:20px 22px}
+  .v16 .fields input{font-size:22px;padding:9px 8px}
+  .v16 .panel>button{min-height:50px;font-size:16px}
+  .v16 .duration{font-size:15px}
+  .v16 main>.summary{align-self:start}
+}

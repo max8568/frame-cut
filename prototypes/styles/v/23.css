@@ -1,0 +1,106 @@
+/* 23 錄影帶：頁首一條彩虹斜紋，預覽框做成電視機外殼，播放鍵像錄影機按鍵，影片資訊寫在手寫標籤上。 */
+:root{
+  --page:#FFFFFF;--bg:#FFFFFF;--surface:#F4F2EF;--border:#DDD8D1;
+  --ink:#262422;--muted:#66615B;--faint:#9A948C;--accent:#D9480F;
+  --hover:#F6F3EF;--sel:#FCE6DC;--black:#B7BCB4;--shade:rgb(38 36 34 / 50%);
+  --plastic:#E8E5E0;--key:#F3F1EE;--keyEdge:#B9B3AA;
+  --rainbow:repeating-linear-gradient(120deg,#F26B6B 0 16px,#F7A35C 16px 32px,#F2CF4E 32px 48px,#7FCB8F 48px 64px,#6FA8DC 64px 80px);
+  --font:Bahnschrift,"Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --hand:"Ink Free","Noto Sans TC","Microsoft JhengHei",cursive;
+}
+body{background:var(--page);font-family:var(--font)}
+h2{font-weight:700}
+button{border-radius:8px;font-weight:500}
+.primary,.outline,.tint{border-radius:8px}
+.outline{border:1.5px solid var(--keyEdge);background:var(--bg)}
+.primary,.primary:disabled{background:var(--accent);color:#fff;box-shadow:0 3px 0 #9E320A}
+.primary:disabled{box-shadow:none}
+
+/* Header with the rainbow band */
+header{border:0;position:relative;padding-bottom:12px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:var(--rainbow)}
+.brand{font:700 22px var(--font);letter-spacing:-.3px}
+.brand svg{color:var(--accent)}
+#filename{font-size:15px}
+#sample{border:0;border-radius:4px;background:#F2CF4E;color:var(--ink);font-weight:600}
+
+/* TV set */
+#preview{background:var(--plastic);border-radius:28px;padding:20px 20px 12px;box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 #D3CEC6,0 10px 24px rgb(60 50 40 / 12%)}
+#stage{border-radius:18px;background:var(--black);box-shadow:0 0 0 4px #D6D1C9,0 0 0 5px #C7C1B8}
+#stage::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgb(0 0 0 / 18%),inset 0 8px 26px rgb(0 0 0 / 30%),inset 0 -4px 16px rgb(0 0 0 / 14%);pointer-events:none}
+#loading{color:var(--ink)}
+.controls{height:auto;padding:16px 4px 2px;align-items:center}
+.clock{background:#DCE3CF;color:#38442A;padding:4px 12px;border-radius:6px;box-shadow:inset 0 2px 3px rgb(0 0 0 / 18%);font-size:15px;letter-spacing:.04em}
+#now{color:#1E2716;font-weight:700}
+.transport{gap:6px}
+.controls button{padding:0 14px;min-height:34px;border-radius:5px;background:linear-gradient(#FBFAF8,#E9E6E1);color:var(--ink);box-shadow:inset 0 1px 0 #fff,0 0 0 1px var(--keyEdge),0 3px 0 #A9A298}
+.controls button:active{box-shadow:inset 0 2px 3px rgb(0 0 0 / 15%),0 0 0 1px var(--keyEdge);translate:0 2px}
+#play{width:auto;height:auto;padding:0 22px;border-radius:5px;color:var(--accent);background:linear-gradient(#FBFAF8,#E9E6E1)}
+#play:hover{opacity:1}
+.transport button:not(#play) svg,.controls svg{width:20px;height:20px}
+.sound{gap:8px}
+select{border-radius:5px;background:var(--key);box-shadow:0 0 0 1px var(--keyEdge);padding:4px 10px;font-weight:600}
+input[type=range]{background:linear-gradient(to right,var(--accent) var(--fill,0%),#CFCAC2 0);height:5px}
+input[type=range]::-webkit-slider-thumb{width:12px;height:20px;border-radius:3px;background:linear-gradient(#FBFAF8,#DAD6CF);box-shadow:0 0 0 1px #9E978D}
+
+/* Tools */
+aside,.timeline{border:1.5px solid var(--border);border-radius:16px;background:var(--bg)}
+nav{border:0;margin:14px 16px 0;gap:6px}
+nav button{height:42px;border-radius:6px;background:linear-gradient(#FBFAF8,#E9E6E1);box-shadow:inset 0 1px 0 #fff,0 0 0 1px var(--keyEdge),0 3px 0 #A9A298;color:var(--muted);font-size:15px}
+nav button[aria-pressed=true]{box-shadow:inset 0 2px 4px rgb(0 0 0 / 16%),0 0 0 1px var(--keyEdge);translate:0 2px;color:var(--accent);background:#EFECE7}
+.panel{padding:20px 20px 20px;justify-content:flex-start;gap:14px}
+#keep,#apply{margin-top:auto}
+input:not([type=range]){border:1.5px solid var(--border);border-radius:8px;background:var(--surface)}
+.fields input{font-size:20px;letter-spacing:.06em;height:52px;border:0;background:#DCE3CF;color:#1E2716;box-shadow:inset 0 2px 4px rgb(0 0 0 / 16%);border-radius:6px}
+#timePanel .duration{margin-top:auto}
+.duration{border-bottom:2px dotted var(--border)}
+.tint{background:var(--accent);color:#fff;border:0;box-shadow:0 3px 0 #9E320A}
+.tint:active{box-shadow:none;translate:0 3px}
+#remove,#cancel{border:1.5px solid var(--keyEdge)}
+#ratios button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* Label sticker */
+.variant main>.summary{border:0;border-radius:4px;background:#fff;padding:30px 20px 12px;position:relative;box-shadow:0 0 0 1px #E2DDD5,0 6px 16px rgb(60 50 40 / 10%);
+  background-image:linear-gradient(#F26B6B,#F26B6B),linear-gradient(#F7A35C,#F7A35C),linear-gradient(#F2CF4E,#F2CF4E),linear-gradient(#7FCB8F,#7FCB8F),linear-gradient(#6FA8DC,#6FA8DC),repeating-linear-gradient(to bottom,transparent 0 31px,#C7DAEA 31px 32px);
+  background-size:100% 3px,100% 3px,100% 3px,100% 3px,100% 3px,100% calc(100% - 22px);
+  background-position:0 0,0 3px,0 6px,0 9px,0 12px,0 18px;background-repeat:no-repeat}
+.summary table{border-spacing:0}
+.summary th,.summary td{height:32px;padding:0;vertical-align:bottom;padding-bottom:3px}
+.summary thead{font-size:13px}
+.summary thead th{color:var(--muted);font-weight:500}
+.summary tbody th{color:var(--muted);font-weight:500}
+.summary tbody td{font:400 19px/1 var(--hand);color:var(--ink)}
+.sourceDetails{border:0;margin:0;padding:0;height:32px;align-items:flex-end;padding-bottom:3px}
+#sourceDetails{font:400 18px/1 var(--hand);color:var(--ink)}
+
+/* Timeline */
+.timeline{padding:12px 14px 14px}
+.tools #split{border:1.5px solid var(--keyEdge);border-radius:6px}
+#strip{border-radius:8px}
+#wave{background:#FBEDE5}
+#selection{border-block:3px solid var(--accent)}
+#selection i{background:var(--accent);width:14px}
+#inHandle{border-radius:6px 0 0 6px}
+#outHandle{border-radius:0 6px 6px 0}
+#head,#head:before{background:var(--accent)}
+#head{box-shadow:0 0 0 1px #fff}
+
+footer{padding:0 6px}
+dialog{border:0;border-radius:16px;box-shadow:0 20px 50px rgb(40 30 20 / 18%)}
+#toast{border-radius:8px}
+
+@media(max-width:980px){
+  #preview{padding:12px 12px 8px;border-radius:22px}
+  #stage{border-radius:14px}
+}
+@media(max-width:600px){
+  .controls button{padding:0 8px;min-height:30px}
+  #play{padding:0 12px}
+  .clock{padding:3px 6px;font-size:12px}
+  .transport{gap:3px}
+}
+@media(min-width:981px){
+  body.variant main{margin-top:18px;grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:"p a" "t i" "f f";gap:18px 22px}
+  #stage{height:430px;max-height:none;min-height:0;aspect-ratio:auto}
+  aside{align-self:stretch}
+}

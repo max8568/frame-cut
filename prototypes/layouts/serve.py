@@ -6,9 +6,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parents[1]))
 os.environ["FRAMECUT_PORT"] = "8766"
-import server
+from app import server
 
 
 class LayoutHandler(server.Handler):
@@ -17,12 +17,12 @@ class LayoutHandler(server.Handler):
             return
         path = urlsplit(self.path).path
         if path == "/":
-            html = (server.ROOT / "index.html").read_text(encoding="utf-8")
+            html = (server.WEB / "index.html").read_text(encoding="utf-8")
             html = html.replace("</head>", '<link rel="stylesheet" href="/layouts.css"></head>')
             self.content(html, "text/html")
         elif path == "/editor.js":
             # Use the actual editing state and controls without changing the main app.
-            code = (server.ROOT / "editor.js").read_text(encoding="utf-8")
+            code = (server.WEB / "editor.js").read_text(encoding="utf-8")
             self.content(code + "\n;{\n" + (HERE / "layouts.js").read_text(encoding="utf-8") + "\n}", "text/javascript")
         elif path == "/layouts.css":
             self.file(HERE / "layouts.css")

@@ -1,0 +1,101 @@
+/* 09 雙色孔版：螢光粉紅加藍兩種油墨，粉紅網點底紋，藍色框線下面墊一塊錯開的粉紅色塊。 */
+:root{
+  --paper:#FAFAF7;--bg:#FAFAF7;--surface:#FFF3F9;--border:#0078BF;--ink:#0B3F73;--muted:#3F5F86;--faint:#7E94AE;
+  --accent:#0078BF;--pink:#FF48B0;--hover:#FF48B0;--sel:#FFE0F1;--black:#F4EEF3;--shade:rgb(11 63 115 / 46%);
+  --dots:radial-gradient(rgb(255 72 176 / 24%) 1.2px,transparent 1.7px) 0 0/7px 7px;
+  --num:"Bahnschrift","Noto Sans TC",sans-serif;
+  --font:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+body{background:var(--dots),var(--paper);font-family:var(--font);font-weight:500}
+h2{font-weight:900;letter-spacing:.04em;text-shadow:2px 2px 0 rgb(255 72 176 / 55%)}
+.brand{font:900 24px var(--font);letter-spacing:0;text-shadow:3px 3px 0 var(--pink)}
+.brand svg{color:var(--accent);filter:drop-shadow(3px 3px 0 var(--pink))}
+/* Condensed numbers. */
+#now,#total,.clock,#length,#dimensions,input:not([type=range]),.summary td,#sourceDetails,#ruler,#counter b,.module small,select{font-family:var(--num);font-stretch:condensed;font-weight:700}
+
+/* Buttons: blue outline, pink fill on hover. */
+button{border-radius:0;font-weight:700;color:var(--ink)}
+button:hover:not(:disabled),select:hover{background:var(--pink);color:#04203F}
+.primary,.outline,.tint{border-radius:0;padding:0 16px}
+.outline{border:2px solid var(--accent);background:var(--paper)}
+.primary,.primary:disabled,.tint{background:var(--accent);color:#fff;border:0;box-shadow:4px 4px 0 var(--pink)}
+.primary:hover:not(:disabled),.tint:hover{background:var(--accent);color:#fff;filter:none;box-shadow:2px 2px 0 var(--pink)}
+
+header{border-bottom:2px solid var(--accent);background:var(--paper);box-shadow:0 4px 0 var(--pink)}
+.bar{width:min(96%,1400px);height:auto;min-height:60px}
+.divider{background:var(--accent);width:2px}
+#filename{font-weight:900;font-size:15px}
+#sample{background:var(--pink);color:#04203F;border:0;border-radius:0;font-weight:700}
+
+main{width:min(96%,1400px);margin-top:16px;gap:16px 22px}
+
+/* Misregistered panels: blue outline, pink solid block offset underneath. */
+aside,.timeline,.variant main>.summary,.module,#preview{background:var(--paper);border:2px solid var(--accent);border-radius:0;box-shadow:5px 5px 0 var(--pink)}
+#preview{padding:10px 10px 0}
+#stage{background:var(--dots),var(--black);border-radius:0}
+#loading{color:var(--muted)}
+.controls{height:56px;padding:6px 4px 0}
+.clock{font-size:17px;color:var(--muted)}
+#now{font-size:22px;color:var(--ink)}
+#play{background:var(--accent);color:#fff;border-radius:0;width:42px;height:42px;box-shadow:3px 3px 0 var(--pink)}
+#play:hover:not(:disabled){background:var(--accent);color:#fff;opacity:1;box-shadow:1px 1px 0 var(--pink)}
+select{font-size:17px}
+input[type=range]{background:linear-gradient(to right,var(--accent) var(--fill,0%),var(--sel) 0);height:6px;border-radius:0}
+input[type=range]::-webkit-slider-thumb{background:var(--pink);border:2px solid var(--accent);border-radius:0;width:12px;height:18px}
+
+/* Start / end frames printed in one ink each. */
+.module{padding:12px 14px 14px;gap:8px;justify-content:flex-start}
+.module h2{font-size:17px}
+.module small{font-size:20px;color:var(--ink)}
+#startFrame button,#endFrame button{flex:1;aspect-ratio:auto;min-height:120px;border-radius:0;background:var(--pink);border:2px solid var(--accent)}
+#endFrame button{background:var(--accent);border-color:var(--pink)}
+#startFrame img,#endFrame img{filter:grayscale(1) contrast(1.15) brightness(1.08);mix-blend-mode:screen}
+#startFrame button:hover,#endFrame button:hover{outline:3px solid var(--ink);outline-offset:2px}
+
+nav{border-bottom:2px solid var(--accent)}
+nav button{height:50px;border-radius:0;font-size:15px;font-weight:900;color:var(--muted)}
+nav button+button{border-left:2px solid var(--accent)}
+nav button[aria-pressed=true]{background:var(--pink);color:#04203F;box-shadow:none}
+.panel{padding:14px 20px 18px;gap:10px}
+.row button{color:var(--muted)}
+label{font-weight:700;color:var(--muted)}
+input:not([type=range]){border:2px solid var(--accent);border-radius:0;background:var(--paper);font-size:22px;padding:4px 8px;color:var(--ink)}
+input:not([type=range]):focus{box-shadow:3px 3px 0 var(--pink)}
+.fields button{border:2px solid var(--accent);margin-top:6px}
+.duration{border-bottom:2px dashed var(--accent)}
+.duration strong{font:700 24px var(--num);font-stretch:condensed}
+#ratios button[aria-pressed=true]{background:var(--accent);color:#fff}
+
+.variant main>.summary{padding:12px 16px}
+.summary thead{font-weight:900;color:var(--muted)}
+.summary tbody th{font-weight:900}
+.summary td{font-size:16px}
+.sourceDetails{border-top:2px dashed var(--accent)}
+#sourceDetails{font-size:15px;color:var(--ink)}
+
+.timeline{padding:10px 12px 10px}
+.tools #split{border:2px solid var(--accent);background:var(--paper)}
+.hint{color:var(--muted)}
+#ruler{font-size:13px;color:var(--muted)}
+#ruler i,#ruler i.major{background:var(--accent)}
+#strip{border-radius:0;outline:2px solid var(--accent)}
+#wave{background:var(--dots),var(--sel)}
+#selection{border-block-width:3px}
+#selection i{border-radius:0;width:13px}
+#head,#head:before{background:var(--pink)}
+#head{width:3px;box-shadow:none}
+#head:before{border-radius:0;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
+footer{padding:0 4px}
+dialog{border:2px solid var(--accent);border-radius:0;box-shadow:6px 6px 0 var(--pink)}
+#toast{border-radius:0;background:var(--ink);box-shadow:4px 4px 0 var(--pink)}
+@media(max-width:980px){
+  .variant main{gap:18px}
+  aside,.timeline,.variant main>.summary,.module,#preview{box-shadow:4px 4px 0 var(--pink);margin-right:4px}
+  #startFrame button,#endFrame button{min-height:0;aspect-ratio:16/9}
+}
+@media(min-width:981px){
+  .v09 main{grid-template-columns:230px minmax(0,1fr) 340px;grid-template-rows:250px auto auto auto auto;
+    grid-template-areas:"x p a" "y p a" "y p i" "t t t" "f f f"}
+  #stage{height:auto;flex:1;min-height:0;max-height:none;aspect-ratio:auto}
+  .v09 .timeline{margin-top:6px}
+}

@@ -1,6 +1,6 @@
 # FrameCut 淺色版型試用
 
-雙擊專案根目錄的 `layouts.cmd`，或執行 `python prototype/serve.py --open`。選版頁位於 http://127.0.0.1:8766/ ，與原本的剪輯頁分開。只需使用現有的 Python 和 FFmpeg 環境。
+雙擊`prototypes/layouts.cmd`，或執行 `python prototypes/layouts/serve.py --open`。選版頁位於 http://127.0.0.1:8766/ ，與原本的剪輯頁分開。只需使用現有的 Python 和 FFmpeg 環境。
 
 1. 點分類篩選版型。星號可收藏，收藏至少兩款後可並排比較範例截圖。
 2. 點任一張圖試用剪輯器。可上傳影片、分割、裁切與匯出，切換版型會保留同一頁面的剪輯進度。

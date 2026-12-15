@@ -1,0 +1,129 @@
+/* 02 糖果按鍵：白底粉色面板，預覽右上方一組 4×2 的彩色大按鍵，每個動作一種顏色，按下去會陷進去。 */
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap");
+:root{
+  --bg:#FFFFFF;--surface:#FFF0F5;--border:#F4D3E1;--ink:#2A1630;--muted:#6B5070;--faint:#A58AA6;
+  --accent:#3F6FE0;--hover:#FFE3EE;--sel:#E2EAFC;--black:#F8E1EB;--shade:rgb(42 22 48 / 48%);
+  --lip:#2A4FB3;--pink:#F06AA8;
+  --font:"Fredoka","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+body{background:var(--bg);font-family:var(--font);font-weight:500}
+h2,nav button,.primary,.outline,.tint,label,#filename{font-weight:700}
+.brand{font:700 24px var(--font);letter-spacing:0}
+.brand svg{color:var(--pink)}
+
+/* Chunky buttons with a darker lip that collapses when pressed. */
+button{border-radius:12px;font-weight:600}
+.primary,.outline,.tint{border-radius:14px;min-height:42px;padding:0 18px;margin-bottom:4px}
+.primary,.primary:disabled{background:var(--accent);color:#fff;box-shadow:0 4px 0 var(--lip)}
+.outline{background:var(--bg);border:2px solid var(--border);box-shadow:0 4px 0 var(--border)}
+.outline:hover{background:var(--surface)}
+.tint{background:var(--accent);color:#fff;border:0;box-shadow:0 4px 0 var(--lip)}
+.tint:hover,.primary:hover{filter:brightness(1.07)}
+:is(.primary,.outline,.tint):active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 transparent}
+
+header{background:var(--surface);border-bottom:0;box-shadow:inset 0 -3px 0 var(--border)}
+.bar{width:min(96%,1400px);height:auto;min-height:58px}
+.divider{background:var(--border);width:2px;border-radius:2px}
+#filename{font-size:15px}
+#sample{background:var(--pink);color:var(--ink);border:0;border-radius:999px;padding:1px 10px;font-weight:700}
+.actions #undo,.actions #redo{width:38px;height:38px;border-radius:12px;background:var(--bg);box-shadow:0 3px 0 var(--border)}
+.actions #undo:disabled,.actions #redo:disabled{box-shadow:none;background:transparent}
+
+main{width:min(96%,1400px);margin-top:12px}
+#stage{background:var(--black);border-radius:22px}
+#loading{color:var(--muted)}
+.controls{height:60px;padding:8px 6px 0}
+.clock{font-size:16px}
+#now{font-weight:600;font-size:20px}
+.controls button:not(#play){width:40px;height:40px;border-radius:12px}
+#play{width:50px;height:50px;border-radius:16px;background:var(--accent);color:#fff;box-shadow:0 5px 0 var(--lip);margin-bottom:5px}
+#play:active{transform:translateY(5px);box-shadow:none}
+#play:hover{opacity:1;filter:brightness(1.07)}
+select{font-weight:700}
+input[type=range]{background:linear-gradient(to right,var(--accent) var(--fill,0%),var(--border) 0);height:8px;border-radius:8px}
+input[type=range]::-webkit-slider-thumb{width:18px;height:18px;background:var(--bg);border:3px solid var(--accent)}
+
+/* The candy keypad. */
+#keypad{background:var(--surface);border:0;border-radius:26px;padding:14px 16px 9px;gap:10px 12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#keypad button{--key:#B7ADC0;--edge:#8B7F96;background:var(--key);color:#fff;border-radius:16px;box-shadow:0 5px 0 var(--edge);min-height:72px;margin-bottom:5px;font:700 19px/1.1 var(--font);gap:7px;padding:8px 4px}
+#keypad button svg{width:28px;height:28px;stroke-width:2.3}
+#keypad button:hover{background:var(--key);color:#fff;filter:brightness(1.07)}
+#keypad button:active{transform:translateY(5px);box-shadow:0 0 0 var(--edge)}
+#keypad [data-command=keep]{--key:#22A565;--edge:#137445}
+#keypad [data-command=remove]{--key:#EC4A5D;--edge:#B32A3C}
+#keypad [data-command=split]{--key:#FFC23D;--edge:#CE9010}
+#keypad :is([data-command=markIn],[data-command=markOut]){--key:#9A7BEA;--edge:#6C50BF}
+#keypad [data-command=cropTab]{--key:#16A39C;--edge:#0C746F}
+#keypad [data-command=timeTab]{--key:#F06AA8;--edge:#C1427F}
+#keypad :is([data-command=split],[data-command=timeTab],[data-command=all]),
+#keypad :is([data-command=split],[data-command=timeTab],[data-command=all]):hover{color:var(--ink)}
+/* The current mode stays pressed in; keys that do nothing in crop mode fade. */
+body:has(#timeTab[aria-pressed=true]) #keypad [data-command=timeTab],
+body:has(#cropTab[aria-pressed=true]) #keypad [data-command=cropTab]{transform:translateY(4px);box-shadow:0 1px 0 var(--edge),inset 0 0 0 3px rgb(255 255 255 / 70%)}
+body:has(#split:disabled) #keypad [data-command=split],
+body:has(#keep:disabled) #keypad [data-command=keep],
+body:has(#remove:disabled) #keypad [data-command=remove]{opacity:.4}
+#keypad button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* The keypad replaces the tabs. */
+nav{display:none}
+aside{border:0;border-radius:26px;background:var(--surface)}
+.panel{padding:14px 20px 14px;gap:8px}
+h2{font-size:17px}
+.row button{color:var(--muted)}
+label{color:var(--muted);margin-bottom:4px}
+input:not([type=range]){border:2px solid var(--border);background:var(--bg);border-radius:12px;font-weight:600;font-size:17px;padding:6px 8px}
+input:not([type=range]):focus{border-color:var(--accent)}
+.fields button{background:var(--bg);border-radius:12px;box-shadow:0 3px 0 var(--border);margin:5px 0 3px;min-height:32px;color:var(--ink)}
+.fields button:active{transform:translateY(3px);box-shadow:none}
+.duration{border-bottom:2px dashed var(--border);padding-bottom:10px;font-size:15px}
+.duration strong{font-size:19px;font-weight:600}
+#ratios button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 4px 0 var(--lip)}
+#ratios{gap:10px}
+
+/* Slim info row near the bottom: three groups on one line. */
+.v02 main>.summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;padding:9px 20px;border:0;border-radius:999px;background:var(--surface);font-size:14px}
+.summary table{display:block;width:auto}
+.summary thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.summary tbody{display:flex;flex-wrap:wrap;gap:6px 26px}
+.summary tr{display:flex;align-items:center;gap:12px}
+.summary th,.summary td{padding:0;font-weight:600}
+.summary tbody th{background:var(--bg);color:var(--muted);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700}
+.summary tbody td{color:var(--ink)}
+.sourceDetails{border:0;margin:0 0 0 auto;padding:0;font-size:14px;gap:12px}
+.sourceDetails #sourceDetails{color:var(--ink);font-weight:600}
+
+.timeline{border:2px solid var(--border);border-radius:26px;padding:9px 12px 6px}
+.tools{padding:0 8px 8px}
+.tools h2{font-size:17px}
+.tools #split{background:#FFC23D;color:var(--ink);border:0;box-shadow:0 4px 0 #CE9010;border-radius:12px;min-height:36px;margin-bottom:4px;padding:0 14px}
+.tools #split:active:not(:disabled){transform:translateY(4px);box-shadow:none}
+.hint{color:var(--muted)}
+.zoom button{border-radius:12px}
+#ruler{font-weight:500}
+#strip{border-radius:14px}
+#wave{background:var(--sel)}
+#selection{border-block-width:3px}
+#selection i{width:16px}
+#inHandle{border-radius:10px 0 0 10px}
+#outHandle{border-radius:0 10px 10px 0}
+#head{background:#EC4A5D;width:3px}
+#head:before{background:#EC4A5D;clip-path:none;border-radius:999px;width:16px;height:16px;left:-6.5px;top:-6px;box-shadow:0 3px 0 #B32A3C}
+footer{margin-top:-4px}
+dialog{border:0;border-radius:24px;box-shadow:0 8px 0 var(--border),0 20px 50px rgb(42 22 48 / 18%)}
+#toast{border-radius:16px;background:var(--ink)}
+@media(max-width:980px){
+  .v02 main>.summary{border-radius:22px}
+  .sourceDetails{margin-left:0}
+  #keypad button{min-height:70px;font-size:19px}
+}
+@media(max-width:600px){
+  #keypad{padding:12px;gap:9px}
+  #keypad button{min-height:64px;gap:4px}
+  #keypad button svg{width:24px;height:24px}
+}
+@media(min-width:981px){
+  .v02 main{grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:"p k" "p a" "t t" "i i" "f f";gap:14px 22px}
+  #preview{min-height:0}
+  #stage{height:auto;flex:1;min-height:0;max-height:none;aspect-ratio:auto}
+}

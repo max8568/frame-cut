@@ -1,0 +1,117 @@
+/* 08 雜誌跨頁：檔名是橫跨頁首的大標題，預覽占八欄、工具像文章側欄，影片資訊是圖說，時間軸縮排開頭。 */
+:root{
+  --bg:#FFFFFF;--surface:#F7F3F5;--border:#E6DEE2;--ink:#171314;--muted:#665E62;--faint:#A0979B;
+  --accent:#A3195B;--hover:#F7F3F5;--sel:#F6E4ED;--black:#F1ECEE;--shade:rgb(23 19 20 / 48%);
+  --sans:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --serif:"Noto Serif TC","PMingLiU",serif;
+  --num:"Bodoni MT","Noto Serif TC",serif;
+  --font:var(--sans);
+}
+body{background:var(--bg);font-family:var(--sans)}
+h2{font:900 22px/1.3 var(--serif);letter-spacing:.02em}
+.brand{font:700 17px var(--sans);letter-spacing:.02em;gap:6px}
+.brand svg{width:22px;height:22px;color:var(--ink)}
+
+button{border-radius:0;font-weight:500}
+.primary,.outline,.tint{border-radius:0;min-height:38px;padding:0 16px}
+.outline{border:1px solid var(--ink);background:var(--bg)}
+.outline:hover{background:var(--surface)}
+.primary,.primary:disabled,.tint{background:var(--ink);color:#fff;border:0}
+.primary:hover,.tint:hover{filter:none;background:#3A3134}
+
+/* Header: a slim masthead line, then the filename as the headline. */
+header{border:0}
+.bar{width:min(95%,1400px);height:auto;flex-wrap:wrap;padding-top:10px;row-gap:0}
+.bar:before{content:"";flex-basis:100%;order:4}
+.bar>.divider{height:16px}
+#sample{order:6;align-self:flex-end;margin:0 0 16px 6px;border:0;border-radius:0;background:none;color:var(--muted);font-size:13px;font-weight:700;padding:0;border-bottom:2px solid var(--ink)}
+#filename{order:5;flex:0 1 auto;min-width:0;font:900 50px/1.18 var(--serif);letter-spacing:-.01em;color:var(--ink);padding:2px 0 8px}
+.actions{order:3}
+.actions .outline,.actions .primary{min-height:34px;font-size:13px}
+.bar:after{content:"";order:7;flex-basis:100%;height:1px;background:var(--ink)}
+
+main{width:min(95%,1400px);margin-top:16px;gap:8px 48px}
+#stage{background:var(--black);border-radius:0}
+#loading{color:var(--muted)}
+.controls{height:52px;padding-top:6px}
+.clock{font:15px var(--num);color:var(--muted);gap:7px}
+#now{font:700 20px var(--num);color:var(--ink)}
+#play{background:var(--ink);color:#fff;width:40px;height:40px}
+.controls button:not(#play){color:var(--ink)}
+select{font-family:var(--num);font-size:16px}
+input[type=range]{background:linear-gradient(to right,var(--ink) var(--fill,0%),var(--border) 0);height:2px;border-radius:0}
+input[type=range]::-webkit-slider-thumb{background:var(--ink);width:11px;height:11px}
+
+/* Article column: no boxes, just rules and whitespace. One magenta rule on top. */
+aside{border:0;border-radius:0;border-top:6px solid var(--accent)}
+nav{border-bottom:1px solid var(--ink);gap:24px}
+nav button{flex:none;height:48px;padding:0;font-size:15px;color:var(--muted);border-radius:0}
+nav button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px var(--ink);font-weight:700}
+.panel{padding:22px 0 0;gap:14px;justify-content:flex-start}
+.row button{color:var(--muted);font-size:13px}
+label{font-size:12px;letter-spacing:.06em;color:var(--muted)}
+input:not([type=range]){border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;font:28px var(--num);padding:0 0 4px;text-align:left}
+.fields input{text-align:left;font-size:30px;letter-spacing:0}
+input:not([type=range]):focus{border-bottom-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
+.fields{gap:28px}
+.fields button{justify-content:flex-start;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--border);margin-top:4px;font-size:13px}
+.fields button:hover{background:none;text-decoration-color:var(--ink)}
+.duration{border-bottom:1px solid var(--border);padding:6px 0 16px;font-size:13px}
+.duration strong{font:700 30px var(--num)}
+.panel>button{min-height:42px}
+.panel>.outline{border:0;border-bottom:1px solid var(--ink);justify-content:flex-start;padding:0}
+.panel>.outline:hover{background:none;color:var(--accent)}
+#ratios button{border:0;border-bottom:1px solid var(--border);font-family:var(--num);font-size:17px}
+#ratios button[aria-pressed=true]{background:none;color:var(--ink);border-bottom:2px solid var(--ink);font-weight:700}
+
+/* Summary as a small caption under the picture. */
+.variant main>.summary{border:0;border-radius:0;background:none;padding:6px 0 0;display:flex;align-items:flex-start;gap:32px;font-size:12px;border-top:1px solid var(--border)}
+.summary table{width:auto;font-size:12px}
+.summary th,.summary td{padding:1px 0 1px 18px;font-weight:400}
+.summary :is(th,td):first-child{padding-left:0}
+.summary :is(th,td):nth-child(2){padding-inline:18px 0}
+.summary thead{color:var(--muted)}
+.summary tbody td{font-family:var(--num);font-size:14px}
+.summary tbody th{color:var(--ink);font-weight:700}
+.sourceDetails{border:0;margin:0 0 0 auto;padding:1px 0 0;gap:10px}
+#sourceDetails{font-family:var(--num);font-size:14px;color:var(--ink)}
+
+/* Timeline full width, its start indented with the heading hung in the margin. */
+.timeline{border:0;border-radius:0;border-top:1px solid var(--ink);padding:14px 0 6px 150px;position:relative}
+.tools{padding:0 0 10px}
+.tools h2{position:absolute;left:0;top:12px;font-size:22px}
+.tools h2 svg{display:none}
+.tools #split{border:1px solid var(--ink);color:var(--ink)}
+#scroll{padding:0 2px}
+#ruler{font:13px var(--num);color:var(--muted)}
+#strip{border-radius:0}
+#wave{--accent:#3B3335;background:var(--surface)}
+#selection{border-block-width:2px}
+#selection i{border-radius:0;width:11px}
+#head,#head:before{background:var(--ink)}
+#head{width:2px}
+footer{margin:0;padding:6px 0 0 150px}
+dialog{border-radius:0;border:1px solid var(--ink)}
+#toast{border-radius:0}
+@media(max-width:980px){
+  #filename{font-size:34px}
+  .timeline{padding-left:12px}
+  .tools h2{position:static}
+  footer{padding-left:0}
+  .variant main>.summary{flex-wrap:wrap}
+  .sourceDetails{margin-left:0}
+}
+@media(max-width:600px){
+  .bar{padding:8px 0 0}
+  #filename{font-size:28px;width:auto;color:var(--ink);order:5}
+  .summary table{font-size:11px}
+  .summary th,.summary td{padding-left:8px}
+  .summary :is(th,td):nth-child(2){padding-inline:8px 0}
+  .summary tbody td{font-size:12px}
+  .fields input{font-size:24px}
+}
+@media(min-width:981px){
+  .v08 main{grid-template-columns:minmax(0,8fr) minmax(0,4fr);grid-template-areas:"p a" "i a" "t t" "f f"}
+  #stage{height:390px;max-height:none;aspect-ratio:auto}
+  .v08 .timeline{margin-top:14px}
+}

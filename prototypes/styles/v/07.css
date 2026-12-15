@@ -1,0 +1,100 @@
+/* 07 朱紅印章：標楷體標題，主要按鈕是方形紅色印章，工具面板的分頁直排在外側。 */
+:root{
+  --bg:#FFFFFF;--surface:#F6F4F1;--border:#E3DDD5;--ink:#231F1C;--muted:#675E56;--faint:#A1978D;
+  --accent:#C2362B;--hover:#F6F4F1;--sel:#F8E6E3;--black:#EEEAE5;--shade:rgb(35 31 28 / 46%);
+  --kai:"DFKai-SB","標楷體","BiauKai","Noto Serif TC",serif;
+  --font:"Noto Serif TC","PMingLiU","MingLiU",serif;
+  /* Double inner frame of a seal: red, white line, red, white line. */
+  --seal:inset 0 0 0 3px var(--accent),inset 0 0 0 4px rgb(255 255 255 / 92%),inset 0 0 0 6px var(--accent),inset 0 0 0 7px rgb(255 255 255 / 70%);
+}
+body{background:var(--bg);font-family:var(--font);font-weight:500}
+h2,nav button,button,label,.summary thead,#clipCount{font-family:var(--kai);font-weight:400}
+h2{font-size:21px;letter-spacing:.08em}
+.brand{font:700 22px "Noto Serif TC",serif;letter-spacing:0}
+.brand svg{color:var(--accent)}
+
+button{border-radius:2px;font-size:16px}
+.primary,.outline,.tint{border-radius:3px;min-height:42px;padding:0 18px;font-size:17px}
+.outline{background:var(--bg);border:1px solid var(--ink)}
+.outline:hover{background:var(--surface)}
+/* Seal stamps. */
+.primary,.primary:disabled,.tint,#play{background:var(--accent);color:#fff;border:0;box-shadow:var(--seal);letter-spacing:.12em}
+.primary:hover,.tint:hover,#play:hover{filter:brightness(.92);opacity:1}
+.tint{min-height:48px}
+
+header{border-bottom:1px solid var(--border)}
+.bar{width:min(95%,1400px);height:auto;min-height:76px}
+#filename{font-weight:600}
+#sample{border-radius:2px;background:var(--bg);color:var(--accent);border:1px solid var(--accent);font-family:var(--kai);font-size:13px}
+/* Export: a square seal with the four characters in two vertical columns. */
+#export{writing-mode:vertical-rl;white-space:normal;width:58px;height:58px;min-height:58px;padding:0;font-size:21px;line-height:1.02;letter-spacing:.02em;margin-left:14px}
+#export svg{display:none}
+#upload{font-size:16px}
+
+main{width:min(95%,1400px);margin-top:18px;gap:18px 26px}
+#stage{background:var(--black);border-radius:2px}
+#loading{color:var(--muted)}
+.controls{height:66px;padding-top:10px}
+.clock{font-size:15px}
+#now{font-weight:700}
+#play{width:48px;height:48px;border-radius:3px}
+#play svg{width:20px;height:20px}
+.controls button:not(#play){color:var(--ink)}
+select{font-family:var(--font)}
+input[type=range]{background:linear-gradient(to right,var(--accent) var(--fill,0%),var(--border) 0);height:3px;border-radius:0}
+input[type=range]::-webkit-slider-thumb{background:var(--accent);border-radius:1px;width:10px;height:16px}
+
+/* Aside: vertical tab strip on the outer edge. */
+aside{flex-direction:row;border:1px solid var(--border);border-radius:2px}
+nav{order:2;flex-direction:column;width:58px;flex:none;border:0;border-left:1px solid var(--border);background:var(--surface)}
+nav button{writing-mode:vertical-rl;flex:1;height:auto;width:100%;font-size:19px;letter-spacing:.3em;padding:16px 0;gap:12px;color:var(--muted);border-radius:0}
+nav button+button{border-top:1px solid var(--border)}
+nav button[aria-pressed=true]{color:var(--accent);background:var(--bg);box-shadow:inset 3px 0 var(--accent),-1px 0 var(--bg)}
+nav svg{width:17px;height:17px}
+.panel{flex:1;min-width:0;padding:20px 24px;gap:12px}
+.row button{color:var(--muted);font-size:15px}
+label{font-size:15px;color:var(--muted)}
+input:not([type=range]){border:1px solid var(--border);border-radius:2px;background:var(--bg);font-weight:600;font-size:17px}
+input:not([type=range]):focus{border-color:var(--accent)}
+.fields button{border:1px solid var(--border);color:var(--ink);margin-top:6px;font-size:15px}
+.duration{border-bottom:1px solid var(--ink);font-size:15px}
+.duration strong{font-size:19px;font-weight:700}
+#ratios button[aria-pressed=true]{background:var(--sel);color:var(--accent);border-color:var(--accent)}
+
+/* Summary as a ruled ledger with vertical lines. */
+.variant main>.summary{border:0;border-radius:0;background:var(--bg);padding:0;display:flex;flex-direction:column;justify-content:center}
+.summary table{border-collapse:collapse;border-block:2px solid var(--ink);font-size:14px}
+.summary th,.summary td{padding:8px 10px;border-left:1px solid var(--border)}
+.summary :is(th,td):first-child{border-left:0;padding-left:4px}
+.summary thead th{border-bottom:1px solid var(--ink);font-size:15px;color:var(--ink)}
+.summary tbody tr+tr :is(th,td){border-top:1px solid var(--border)}
+.summary tbody th{font-family:var(--kai);font-size:15px;color:var(--ink)}
+.sourceDetails{border-top:0;border-bottom:1px solid var(--border);padding:10px 4px;margin:0}
+
+.timeline{border:1px solid var(--border);border-radius:2px;padding:12px 12px 12px}
+.tools h2{font-size:19px}
+.tools #split{border:1px solid var(--ink);background:var(--bg);font-size:16px}
+#strip{border-radius:1px}
+#wave{background:var(--sel)}
+#selection{border-block-width:2px}
+#selection i{border-radius:1px}
+#head,#head:before{background:var(--ink)}
+#head:before{border-radius:1px}
+footer{padding:0 4px}
+dialog{border-radius:2px}
+#toast{border-radius:2px}
+@media(max-width:600px){
+  #export{width:46px;height:46px;min-height:46px;font-size:16px;margin-left:6px}
+  .actions .outline{font-size:14px}
+  nav{width:48px}
+  nav button{font-size:17px}
+  .panel{padding:16px}
+}
+@media(max-width:840px){
+  /* style.css turns the panel into a two-column grid; keep it a column beside the vertical tabs. */
+  .panel{display:flex}
+}
+@media(min-width:981px){
+  .v07 main{grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:"p a" "t i" "f f"}
+  #stage{height:480px;max-height:none;aspect-ratio:auto}
+}

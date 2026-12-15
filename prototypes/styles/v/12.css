@@ -1,0 +1,100 @@
+/* 12 時間軸在上：精簡頁首下方先是一條滿版的加高時間軸，大波形放最上面；預覽、工具、資訊在下面並排。 */
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap");
+:root{
+  --page:#FFFFFF;--bg:#FFFFFF;--surface:#F3F1FA;--border:#E0DCEF;
+  --ink:#1E1A2E;--muted:#5B5673;--faint:#8F8AA6;--accent:#6D3FE0;
+  --hover:#F3F1FA;--sel:#ECE5FF;--black:#EAE7F5;--shade:rgb(30 26 46 / 44%);
+  --font:"Archivo","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+body{font-family:var(--font)}
+button{border-radius:8px;font-weight:600}
+.primary,.primary:disabled{background:var(--accent);color:#fff}
+.outline{border:1.5px solid var(--border);background:var(--bg)}
+.outline:hover{border-color:var(--accent);background:var(--sel)}
+.tint{background:var(--accent);color:#fff;border:0}
+.tint:hover{filter:brightness(1.08)}
+
+/* 精簡頁首 */
+header{border:0}
+.v12 .bar{width:auto;height:56px;padding:0 32px;gap:14px}
+.brand{font:800 20px var(--font);letter-spacing:-.02em}
+.brand svg{width:26px;height:26px}
+.bar>.divider{display:none}
+#filename{font-size:15px;font-weight:600;padding-left:14px;border-left:1.5px solid var(--border)}
+#sample{border:0;border-radius:999px;background:var(--sel);color:var(--accent);font-weight:600;padding:1px 9px}
+
+.v12 main{width:100%;margin:0;padding:0 32px;gap:20px 28px}
+
+/* 時間軸：滿版色帶，波形在上、縮圖在下 */
+.v12 .timeline{margin:0 -32px;border:0;border-radius:0;background:var(--surface);border-block:1px solid var(--border);padding:12px 32px 16px}
+.tools{padding:0 0 10px;gap:18px}
+.tools h2{font-size:20px;font-weight:800;letter-spacing:-.01em;gap:8px}
+.tools h2 svg{color:var(--accent);width:22px;height:22px}
+.tools #split{background:var(--bg);border-color:var(--border)}
+.hint{color:var(--muted)}
+.zoom button{border-radius:8px}
+#scroll{padding:0}
+#track{height:190px;margin-bottom:2px}
+#ruler{height:30px;font-size:12px;font-weight:600}
+#ruler i{top:22px;background:var(--border)}
+#ruler i.major{top:18px;background:var(--faint)}
+#strip{height:160px;display:flex;flex-direction:column-reverse;border-radius:10px;background:var(--bg);box-shadow:0 0 0 1px var(--border)}
+#frames{height:70px;flex:none}
+#wave{height:90px;flex:none;background:var(--bg);border-bottom:1px solid var(--border)}
+#selection{top:30px;border-block:3px solid var(--accent);box-shadow:0 0 0 20000px rgb(30 26 46 / 38%)}
+#selection i{width:14px}
+#inHandle{border-radius:8px 0 0 8px}
+#outHandle{border-radius:0 8px 8px 0}
+#head{background:var(--ink);top:4px}
+#head:before{background:var(--ink)}
+
+/* 下排：預覽｜工具｜資訊，用細直線分隔，不加外框 */
+#stage{border-radius:14px;background:var(--black)}
+#loading{color:var(--muted)}
+.controls{height:52px;padding-top:6px}
+#now{font-weight:700}
+#play{width:42px;height:42px;background:var(--accent);color:#fff}
+input[type=range]{background:linear-gradient(to right,var(--accent) var(--fill,0%),var(--border) 0)}
+input[type=range]::-webkit-slider-thumb{background:var(--accent)}
+.v12 aside{border:0;border-left:1px solid var(--border);border-radius:0;padding-left:28px}
+nav{border:0;background:var(--surface);border-radius:10px;padding:4px;gap:4px}
+nav button{height:38px;border-radius:7px;font-size:14px}
+nav button[aria-pressed=true]{background:var(--bg);color:var(--accent);box-shadow:0 1px 2px rgb(30 26 46 / 14%)}
+.v12 .panel{padding:16px 0 0;gap:12px;justify-content:flex-start}
+h2{font-weight:700}
+input:not([type=range]){border-radius:8px;border:1.5px solid var(--border);background:var(--bg);font-weight:600}
+input:not([type=range]):focus{border-color:var(--accent);outline:0}
+.fields input{font-size:17px}
+.duration{border-bottom:1.5px solid var(--border)}
+.duration strong{font-size:16px}
+[data-ratio][aria-pressed=true]{background:var(--sel);color:var(--accent);border-color:var(--accent)}
+.v12 main>.summary{border:0;border-left:1px solid var(--border);border-radius:0;background:none;padding:2px 0 0 28px}
+.summary table{display:block;font-size:13px}
+.summary thead,.summary tbody{display:block}
+.summary tr{display:grid;grid-template-columns:.7fr 1.3fr 1fr;gap:0 10px;text-align:left}
+.summary tbody tr{padding:10px 0;border-top:1px solid var(--border)}
+.summary thead tr{padding-bottom:8px}
+.summary :is(th,td){text-align:left!important;padding:2px 0!important}
+.summary tr>th:first-child{grid-column:1/-1;font-weight:700;color:var(--ink);font-size:14px}
+.summary thead th:not(:first-child){display:none}
+.summary td::before{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.summary td:nth-child(2)::before{content:"格式"}
+.summary td:nth-child(3)::before{content:"寬 × 高 (px)"}
+.summary td:nth-child(4)::before{content:"片長"}
+.summary td{font-weight:600;font-size:15px}
+.sourceDetails{border-top:1px solid var(--border);padding-top:10px;margin-top:0}
+footer{margin:0;padding:8px 0}
+dialog{border-radius:14px}
+#toast{border-radius:10px}
+@media(max-width:980px){
+  .v12 main{padding:0 16px}
+  .v12 .timeline{margin:0 -16px;padding-inline:16px}
+  .v12 aside,.v12 main>.summary{border-left:0;padding-left:0}
+  .v12 .bar{padding:0 16px}
+}
+@media(max-width:600px){.v12 .bar{height:auto;padding:8px 16px}#filename{border:0;padding:0}}
+
+@media(min-width:981px){
+  .v12 main{grid-template-columns:minmax(0,1fr) 340px 280px;grid-template-areas:"t t t" "p a i" "f f f"}
+  #stage{min-height:0;max-height:none}
+}

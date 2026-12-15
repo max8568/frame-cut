@@ -1,0 +1,115 @@
+/* 20 路線圖：時間軸畫成捷運路線，選取範圍是一條粗色線，分割點是白色車站圓點；片段清單是一條直的路線，每段一個站；標題是彩色路線標牌。 */
+@import url("https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap");
+:root{
+  --page:#FFFFFF;--bg:#FFFFFF;--surface:#F3F5F8;--border:#DDE2E8;
+  --ink:#1C2430;--muted:#596373;--faint:#8A93A0;--accent:#1B6FB8;
+  --red:#D7263D;--blue:#1B6FB8;--green:#1E9A5A;--green-text:#167A47;--orange:#F29F05;--brown:#A0662B;
+  --hover:#F1F4F8;--sel:#E3EEF8;--black:#E9EDF2;--shade:rgb(28 36 48 / 46%);
+  --font:"Overpass","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+body{font:15px/1.5 var(--font)}
+h2,nav button,.panel>button,.primary,.outline{font-weight:700}
+button{border-radius:8px}
+.primary,.primary:disabled{background:var(--blue);color:#fff}
+.outline{background:var(--bg);border:2px solid var(--border)}
+.outline:hover{border-color:var(--blue)}
+.tint{background:var(--blue);color:#fff;border:0}
+.tint:hover{filter:brightness(1.1)}
+
+/* 頁首 */
+header{border-bottom:3px solid var(--ink)}
+.v20 .bar{height:62px}
+.brand{font:800 22px var(--font);letter-spacing:-.02em}
+.brand svg{color:var(--blue)}
+#filename{font-size:15px;font-weight:700}
+#sample{border:0;border-radius:999px;background:var(--orange);color:var(--ink);font-weight:700;padding:1px 10px}
+
+/* 路線標牌 */
+h2{display:inline-flex;align-items:center;gap:6px;width:fit-content;padding:3px 14px 2px;border-radius:999px;color:#fff;font-size:15px;line-height:1.5;background:var(--blue)}
+#cropPanel h2{background:var(--orange);color:var(--ink)}
+.tools h2{background:var(--red);font-size:15px}
+.tools h2 svg{width:16px;height:16px}
+#clipList h2{background:var(--green-text);font-size:15px}
+
+.v20 main{margin-top:20px;gap:20px 28px}
+.v20 main>:where(aside,.summary,section.module){border:0;border-radius:0;background:none;padding:0}
+
+/* 預覽 */
+#stage{border-radius:14px;background:var(--black)}
+#loading{color:var(--muted)}
+.controls{height:58px}
+#now{font-weight:700}
+#play{background:var(--ink);color:#fff;width:44px;height:44px;box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--blue)}
+input[type=range]{height:6px;background:linear-gradient(to right,var(--blue) var(--fill,0%),var(--border) 0)}
+input[type=range]::-webkit-slider-thumb{width:16px;height:16px;background:var(--bg);border:4px solid var(--blue)}
+
+/* 工具（右欄）*/
+.v20 aside{border-left:3px solid var(--border);padding-left:24px}
+nav{border:0;gap:8px}
+nav button{height:42px;border-radius:999px;border:2px solid var(--border);color:var(--muted);font-size:15px}
+nav button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:none}
+.v20 .panel{padding:18px 0 0;gap:12px}
+label{font-weight:600}
+input:not([type=range]){border:2px solid var(--border);border-radius:8px;background:var(--bg);font-weight:700}
+input:not([type=range]):focus{border-color:var(--blue);outline:0}
+.fields input{font-size:17px}
+.duration{border-bottom:2px solid var(--border)}
+.duration strong{font-size:17px}
+[data-ratio][aria-pressed=true]{background:var(--orange);color:var(--ink);border-color:var(--orange)}
+
+/* 影片資訊 */
+.v20 main>.summary{border:0;border-left:3px solid var(--border);border-radius:0;background:none;padding:0 0 0 24px}
+.summary thead th:first-child{color:var(--brown);font-weight:800;font-size:13px}
+.summary thead th:first-child::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;border:3px solid var(--brown);margin-right:6px;vertical-align:-1px}
+.summary tbody{color:var(--ink);font-weight:600}
+.sourceDetails{border-top:2px solid var(--border)}
+
+/* 片段清單：直的路線，每段一站 */
+.v20 #clipList{gap:14px;justify-content:flex-start}
+.v20 #clipList .row{justify-content:flex-start;gap:10px}
+#clipList small{font-weight:600}
+.v20 .clipRows{position:relative;gap:0;padding:6px 0 6px 0;max-height:none;overflow:visible}
+.v20 .clipRows::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:8px;border-radius:4px;background:var(--green)}
+.v20 .clipRows button{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;white-space:normal;grid-template-areas:"s i";align-items:center;gap:10px;min-height:68px;padding:6px 6px 6px 42px;background:none;border-radius:10px;text-align:left}
+.v20 .clipRows button::before{content:"";position:absolute;left:7px;top:50%;margin-top:-10px;width:20px;height:20px;border-radius:50%;background:#fff;border:5px solid var(--ink);box-sizing:border-box}
+.v20 .clipRows button:hover{background:var(--hover);outline:0}
+.v20 .clipRows button:focus-visible{outline:2px solid var(--blue)}
+.clipRows img{grid-area:i;justify-self:end;width:64px!important;height:38px;object-fit:cover;border-radius:6px}
+.clipRows span{grid-area:s;font-weight:800;font-size:16px;color:var(--ink);line-height:1.3}
+.clipRows small{font-weight:500;font-size:12px;color:var(--muted)}
+
+/* 時間軸：路線 */
+.v20 .timeline{border:0;border-radius:16px;background:var(--surface);padding:14px 14px 10px}
+.tools{padding:0 6px 10px}
+.tools #split{border:2px solid var(--border)}
+.hint{color:var(--muted)}
+#scroll{padding:0 16px}
+#track{height:159px}
+#ruler{font-weight:700;color:var(--muted)}
+#strip{height:126px;border-radius:10px;background:linear-gradient(#C9D0D9,#C9D0D9) 0 74px/100% 6px no-repeat,var(--bg)}
+#frames{height:66px;border-radius:10px 10px 0 0;overflow:hidden}
+#wave{margin-top:22px;background:var(--bg);--accent:#8FB6DC}
+#frames b{top:67px;bottom:auto;width:20px;height:20px;border-radius:50%;background:#fff;border:5px solid var(--red);box-shadow:none;z-index:2}
+#selection{border:0;box-shadow:0 0 0 20000px rgb(255 255 255 / 55%)}
+#selection::before{content:"";position:absolute;left:-2px;right:-2px;top:71px;height:12px;border-radius:6px;background:var(--blue)}
+#selection i{background:none;width:24px;top:0;bottom:0}
+#inHandle{right:calc(100% - 12px)}
+#outHandle{left:calc(100% - 12px)}
+#selection i:after{position:absolute;top:66px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;border:5px solid var(--blue);box-sizing:border-box}
+#head{background:var(--ink);width:3px;box-shadow:0 0 0 1px #fff}
+#head:before{background:var(--ink);clip-path:none;border-radius:50%;width:15px;height:15px;left:-6px;top:-6px;box-shadow:0 0 0 3px #fff}
+footer{margin:0}
+dialog{border-radius:14px}
+#toast{border-radius:999px}
+@media(max-width:600px){
+  .v20 .bar{height:auto}
+  .v20 .transport{gap:10px}
+  #play{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--blue)}
+}
+@media(max-width:980px){.v20 aside,.v20 main>.summary{border-left:0;padding-left:0}}
+
+@media(min-width:981px){
+  .v20 main{width:min(95%,1440px);grid-template-columns:250px minmax(0,1fr) 330px;grid-template-areas:"l p a" "l p i" "t t t" "f f f"}
+  .v20 #clipList{border-right:3px solid var(--border);padding-right:20px}
+  #stage{min-height:0;max-height:none}
+}

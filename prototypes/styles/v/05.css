@@ -1,0 +1,136 @@
+/* 05 霧面浮雕：整頁同一種灰藍，按鈕從表面凸起、輸入框和影片凹下去，所有內容排在中央一欄。 */
+@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap");
+:root{
+  --bg:#E6EBF1;--surface:#E6EBF1;--border:#D2D9E3;--ink:#28313F;--muted:#586477;--faint:#8791A2;
+  --accent:#3C69B0;--hover:#E6EBF1;--sel:#D6DFEC;--black:#DCE2EA;--shade:rgb(40 49 63 / 44%);
+  --up:6px 6px 14px #C2CBD8,-6px -6px 14px #FFFFFF;
+  --up-sm:4px 4px 9px #C2CBD8,-4px -4px 9px #FFFFFF;
+  --in:inset 4px 4px 9px #C2CBD8,inset -4px -4px 9px #FFFFFF;
+  --in-sm:inset 2px 2px 5px #C2CBD8,inset -2px -2px 5px #FFFFFF;
+  --font:"Quicksand","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+body{background:var(--bg);font-family:var(--font);font-weight:600}
+h2{font-weight:700}
+.brand{font:700 23px var(--font);letter-spacing:0}
+.brand svg{color:var(--accent)}
+
+/* Every control is pressed out of the same surface. */
+button{border-radius:999px;font-weight:700}
+.primary,.outline,.tint{border:0;border-radius:999px;background:var(--bg);box-shadow:var(--up-sm);min-height:42px;padding:0 20px}
+.primary,.primary:disabled,.tint{color:var(--accent);background:var(--bg)}
+.primary:hover,.tint:hover{filter:none;color:#2D548F}
+.outline:hover,button:hover{background:var(--bg)}
+:is(.primary,.outline,.tint,.controls button,.fields button):active:not(:disabled),button[aria-pressed=true]{box-shadow:var(--in-sm)}
+button:disabled{box-shadow:none}
+
+header{border:0}
+.bar{width:min(94%,1120px);height:auto;min-height:60px}
+.divider{background:none;width:2px;box-shadow:1px 0 0 #fff,-1px 0 0 #C2CBD8;height:24px}
+#filename{font-weight:700;padding:5px 14px;border-radius:999px;box-shadow:var(--in-sm)}
+#sample{background:var(--bg);border:0;border-radius:999px;box-shadow:var(--up-sm);padding:2px 11px;margin-left:4px;font-weight:700}
+.actions{gap:12px}
+.actions #undo,.actions #redo{width:40px;height:40px;box-shadow:var(--up-sm)}
+.actions #undo:disabled,.actions #redo:disabled{box-shadow:none}
+.actions .divider{margin:0 4px}
+
+main{width:min(94%,1120px);margin-top:6px;gap:14px 24px}
+
+/* Inset well for the video. */
+#stage{background:var(--black);border-radius:22px}
+#stage:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 7px 7px 16px #B7C1CF,inset -6px -6px 14px rgb(255 255 255 / 75%);pointer-events:none;z-index:1}
+#loading{color:var(--muted)}
+
+/* A row of round raised transport buttons. */
+.controls{height:86px;padding:8px 6px 2px}
+.controls button:not(#play){width:46px;height:46px;border-radius:50%;box-shadow:var(--up-sm);color:var(--ink)}
+.controls button:not(#play):active{box-shadow:var(--in-sm)}
+.transport{gap:26px}
+#play{width:72px;height:72px;border-radius:50%;background:var(--bg);color:var(--accent);box-shadow:8px 8px 18px #BCC6D4,-8px -8px 18px #FFFFFF}
+#play svg{width:26px;height:26px}
+#play:hover{opacity:1;color:#2D548F}
+#play:active{box-shadow:var(--in)}
+.sound{gap:14px}
+.clock{padding:9px 16px;border-radius:999px;box-shadow:var(--in-sm);font-weight:700}
+#now{font-weight:700}
+select{border-radius:999px;box-shadow:var(--up-sm);padding:6px 12px}
+input[type=range]{height:10px;border-radius:10px;background:linear-gradient(to right,var(--accent) var(--fill,0%),transparent 0);box-shadow:var(--in-sm)}
+input[type=range]::-webkit-slider-thumb{width:20px;height:20px;background:var(--bg);box-shadow:2px 2px 5px #B7C1CF,-2px -2px 5px #fff}
+#volume{width:80px}
+
+/* Panels are raised from the page. */
+aside,.timeline,.variant main>.summary{border:0;border-radius:18px;background:var(--bg);box-shadow:var(--up)}
+.timeline{padding:10px 14px 10px}
+.tools{padding:0 6px 10px}
+.tools #split{box-shadow:var(--up-sm);min-height:34px;padding:0 14px}
+.zoom button{width:34px;height:34px;box-shadow:var(--up-sm)}
+#scroll{padding:6px 14px 4px}
+/* Inset trough for the strip. */
+#strip{border-radius:14px;background:var(--bg);box-shadow:var(--in)}
+#strip:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 4px 4px 9px #B7C1CF,inset -4px -4px 9px #FFFFFF;pointer-events:none}
+#wave{background:transparent}
+#selection{border-block-width:3px}
+#selection i{width:16px}
+#inHandle{border-radius:10px 0 0 10px}
+#outHandle{border-radius:0 10px 10px 0}
+#head,#head:before{background:var(--accent)}
+#head:before{border-radius:50%;clip-path:none;width:16px;height:16px;left:-7px;top:-6px;box-shadow:2px 2px 4px #B7C1CF}
+
+nav{border:0;gap:12px}
+nav button{height:44px;border-radius:999px;box-shadow:var(--up-sm);font-size:15px;color:var(--muted)}
+nav button[aria-pressed=true]{box-shadow:var(--in-sm);color:var(--accent)}
+input:not([type=range]){border:0;background:var(--bg);border-radius:999px;box-shadow:var(--in-sm);font-weight:700;padding:8px 12px}
+.fields button{box-shadow:var(--up-sm);color:var(--ink)}
+.duration{border:0}
+.duration strong{font-weight:700;color:var(--accent)}
+.panel>button{min-height:42px}
+#ratios button{box-shadow:var(--up-sm)}
+#ratios button[aria-pressed=true]{box-shadow:var(--in-sm);color:var(--accent);background:var(--bg)}
+
+.variant main>.summary{padding:14px 20px}
+.summary tbody{font-weight:700}
+.sourceDetails{border-top:0;margin-top:8px;padding:6px 12px;border-radius:999px;box-shadow:var(--in-sm)}
+
+footer{margin:-4px 0 20px;padding:0 6px}
+dialog{border:0;border-radius:22px;background:var(--bg);box-shadow:var(--up)}
+#toast{border-radius:999px;background:var(--ink);color:#fff}
+@media(max-width:980px){
+  nav{padding:14px 14px 0}
+  .controls{height:64px}
+  .controls button:not(#play){width:38px;height:38px}
+  #play{width:54px;height:54px}
+  .clock{padding:6px 10px}
+}
+@media(max-width:600px){
+  .transport{gap:8px}.sound{gap:4px}
+  .clock{padding:4px 8px}
+  #play{width:46px;height:46px;min-height:46px}
+  .controls button:not(#play){width:32px;height:32px;min-height:32px;box-shadow:var(--up-sm)}
+  #filename{box-shadow:none;padding:0}
+}
+@media(min-width:981px){
+  .v05 main{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"p p" "t t" "a i" "f f"}
+  #stage{height:330px;min-height:0;max-height:none;aspect-ratio:auto}
+  /* Time panel laid out horizontally: tabs on the left, fields in a row. */
+  .v05 aside{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;padding:14px 18px 14px 16px;gap:18px}
+  nav{flex-direction:column;align-self:stretch;justify-content:center;gap:14px}
+  nav button{flex:none;height:42px;font-size:14px;gap:5px;padding:0 6px}
+  .panel{padding:0}
+  #timePanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 168px;grid-template-areas:"row dur keep" "fields fields remove";gap:10px 18px;align-items:center}
+  #timePanel>.row{grid-area:row}
+  #timePanel .fields{grid-area:fields;gap:18px}
+  #timePanel .fields>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center}
+  #timePanel label{grid-column:1/-1;margin-bottom:4px}
+  #timePanel .fields input{padding:7px 8px}
+  #timePanel .fields button{margin:0;width:auto;padding:0 12px;min-height:38px}
+  #timePanel .duration{grid-area:dur;margin:0;padding:0;justify-content:flex-end;gap:12px}
+  #keep{grid-area:keep}
+  #remove{grid-area:remove;align-self:end}
+  #cropPanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 168px;grid-template-areas:"row dur apply" "ratios ratios cancel" "p p cancel";gap:8px 18px;align-items:center}
+  #cropPanel>.row{grid-area:row}
+  #ratios{grid-area:ratios;grid-template-columns:repeat(6,1fr);gap:10px}
+  #ratios button{min-height:36px;padding:0 4px}
+  #cropPanel p{grid-area:p}
+  #cropPanel .duration{grid-area:dur;margin:0;padding:0;justify-content:flex-end;gap:12px}
+  #apply{grid-area:apply}
+  #cancel{grid-area:cancel;align-self:start}
+}

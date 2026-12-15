@@ -1,0 +1,123 @@
+/* 11 調色工作站：灰階小字密排三欄，面板之間只隔 1px 線，琥珀色播放頭、選取範圍與波形。 */
+:root{
+  --page:#ECEDEF;--bg:#F7F7F8;--surface:#ECEDEF;--border:#D3D6DA;
+  --ink:#1D2025;--muted:#5A6170;--faint:#8A909B;--accent:#C77700;--amber:#8F5300;
+  --hover:#E6E8EB;--sel:#FBEBD2;--black:#B4B8BF;--shade:rgb(29 32 37 / 52%);
+  --font:"Segoe UI Variable Text","Segoe UI","Microsoft JhengHei UI","Microsoft JhengHei","Noto Sans TC",sans-serif;
+}
+body{background:var(--page);font:13px/1.5 var(--font)}
+:focus-visible{outline-offset:1px}
+button{font-size:12px;font-weight:600;border-radius:3px;min-height:28px}
+.primary,.outline,.tint{min-height:28px;padding:0 12px;gap:6px}
+.primary,.primary:disabled{background:var(--ink);color:#fff}
+.outline{background:#fff;border-color:var(--border)}
+.outline:hover{background:var(--hover)}
+.tint{background:var(--amber);color:#fff;border:0}
+.tint:hover{filter:brightness(1.1)}
+svg{width:16px;height:16px}
+
+/* 頁首：44px 工具列 */
+header{background:var(--bg);border-bottom:1px solid var(--border)}
+.v11 .bar{width:auto;height:44px;padding:0 12px;gap:10px}
+.brand{font:600 15px var(--font);letter-spacing:0;gap:7px}
+.brand svg{width:20px;height:20px}
+.divider{margin:0 4px;height:18px}
+#filename{font-size:13px;font-weight:600}
+#sample{border-radius:2px;background:var(--sel);color:var(--amber);border:0;font-size:11px;font-weight:600}
+.actions .divider{margin:0 6px}
+.controls svg,.actions #undo svg,.actions #redo svg{width:18px;height:18px}
+#export{margin-left:4px}
+
+/* 工作區：面板緊貼，靠 1px 間隙顯示分隔線 */
+.v11 main{width:100%;margin:0;gap:1px;background:var(--border);border-bottom:1px solid var(--border)}
+.v11 main>*{background:var(--bg)}
+#preview::before{content:"預覽";display:flex;align-items:center;height:28px;padding:0 12px;font-size:12px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--border);flex:none}
+#stage{border-radius:0;background:var(--black)}
+#loading{color:var(--ink)}
+.controls{height:44px;padding:0 12px;border-top:1px solid var(--border)}
+.clock{font-size:12px;gap:6px}
+#now{color:var(--amber);font-size:14px;font-weight:700}
+.transport{gap:6px}
+#play{width:32px;height:32px;min-height:32px;border-radius:3px;background:var(--ink);color:#fff}
+#play svg{width:16px;height:16px}
+.transport button:not(#play) svg{width:20px;height:20px}
+select{font-size:12px;border-radius:3px}
+input[type=range]{height:3px;border-radius:0;background:linear-gradient(to right,var(--accent) var(--fill,0%),var(--border) 0)}
+input[type=range]::-webkit-slider-thumb{width:10px;height:14px;border-radius:2px;background:var(--ink)}
+
+/* 左欄：剪輯工具 */
+.v11 aside{border:0;border-radius:0}
+nav{background:var(--surface);border-bottom:1px solid var(--border)}
+nav button{height:32px;font-size:12px;color:var(--muted);gap:6px;border-radius:0}
+nav button svg{width:15px;height:15px}
+nav button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:inset 0 2px var(--accent)}
+.v11 .panel{padding:12px;gap:10px;justify-content:flex-start}
+h2{font-size:13px;font-weight:600}
+.row button{font-size:12px}
+.fields{gap:8px}
+label{font-size:12px;margin-bottom:3px}
+input:not([type=range]){border-radius:2px;background:#fff;padding:5px 6px;border-color:var(--border)}
+.fields input{font-size:15px;letter-spacing:.3px;font-weight:600}
+input:not([type=range]):focus{border-color:var(--accent);outline:0;box-shadow:0 0 0 1px var(--accent)}
+.fields button{font-size:12px;background:#fff;border:1px solid var(--border);margin-top:4px;min-height:26px}
+.duration{font-size:12px;padding:0 0 10px;margin:0}
+.duration strong{font-size:15px}
+.panel>button{min-height:32px}
+#ratios{gap:4px}
+#ratios button{min-height:28px;padding:0 4px;font-size:12px}
+[data-ratio][aria-pressed=true]{background:var(--sel);color:var(--amber);border-color:var(--accent)}
+.panel p{font-size:12px}
+
+/* 右欄：畫面索引與影片資訊 */
+.v11 #frameIndex{border:0;border-radius:0;padding:0 0 10px;gap:8px}
+.v11 #frameIndex .row{height:28px;padding:0 12px;border-bottom:1px solid var(--border)}
+#frameIndex h2{font-size:12px;color:var(--muted)}
+#frameIndex small{font-size:11px}
+.v11 .frameGrid{gap:4px;padding:0 8px}
+.frameGrid button{border-radius:2px}
+.frameGrid span{font-size:10px;border-radius:2px;background:rgb(29 32 37 / 72%)}
+.frameGrid button:hover{outline-color:var(--accent)}
+.v11 main>.summary{border:0;border-radius:0;padding:8px 12px 10px}
+.summary table{font-size:12px}
+.summary thead{font-size:11px}
+.summary th,.summary td{padding:3px 0}
+.sourceDetails{font-size:11px}
+
+/* 時間軸：加高的縮圖列 */
+.v11 .timeline{border:0;border-radius:0;padding:0 0 8px}
+.tools{height:32px;padding:0 12px;margin-bottom:6px;border-bottom:1px solid var(--border);gap:12px}
+.tools h2{font-size:12px;color:var(--muted)}
+.tools #split{min-height:24px;padding:0 8px}
+#clipCount,.hint{font-size:12px}
+.zoom button{min-height:24px}
+#scroll{padding:0 12px}
+#track{height:154px;margin-bottom:2px}
+#ruler{height:26px;font-size:10px}
+#ruler i{top:18px}
+#ruler i.major{top:14px}
+#strip{height:128px;border-radius:2px;background:#E2E4E8}
+#frames{height:90px}
+#wave{background:#EDEEF1}
+#selection{top:26px;border-block-width:2px;box-shadow:0 0 0 20000px rgb(29 32 37 / 48%)}
+#selection i{width:9px;border-radius:2px}
+#selection i:after{width:2px;height:16px}
+#head{background:var(--accent);width:2px;box-shadow:none;top:2px}
+#head:before{background:var(--accent);border-radius:1px;width:12px;height:14px;left:-5px;top:0}
+footer{margin:0;padding:6px 12px;font-size:12px}
+dialog{border-radius:3px}
+#toast{border-radius:3px}
+@media(max-width:600px){.v11 .bar{height:auto;padding:8px 12px}}
+
+@media(min-width:981px){
+  .v11 main{grid-template-columns:300px minmax(0,1fr) 300px;grid-template-rows:auto 1fr auto auto;
+    grid-template-areas:"a p fr" "a p i" "t t t" "f f f"}
+  #stage{height:clamp(300px,calc(100vh - 346px),620px);max-height:none;min-height:0;aspect-ratio:auto}
+  /* 檢查器：時間碼欄位直排，動作按鈕壓在欄底 */
+  .v11 .fields{grid-template-columns:1fr;gap:14px}
+  .v11 .fields>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px}
+  .v11 .fields label{grid-column:1/-1}
+  .v11 .fields input{font-size:20px;padding:5px 10px;text-align:left;letter-spacing:.5px}
+  .v11 .fields button{margin:0;width:auto;padding:0 10px}
+  .v11 #timePanel .duration{border-top:1px solid var(--border);padding-top:10px}
+  .v11 #keep,.v11 #apply{margin-top:auto}
+}

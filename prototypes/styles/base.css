@@ -1,0 +1,124 @@
+/* Shared by all 30 styles. Light only, including when Windows uses dark mode.
+   Each /v/NN.css loads after this file and restyles the editor freely. */
+:root{color-scheme:light;--bg:#fff;--surface:#F6F7F9;--border:#E2E5EA;--ink:#1B1F26;--muted:#5F6774;--faint:#8A919C;--accent:#2456C4;--hover:#F3F5F8;--sel:#EAF0FC;--shade:rgb(12 15 21 / 52%)}
+.swapping>header,.swapping>main{visibility:hidden}
+
+/* Style gallery */
+.browsing{overflow:hidden}
+.browsing>header,.browsing>main{visibility:hidden}
+.gallery{position:fixed;inset:0;z-index:10;background:#fff;color:#1B1F26;overflow:auto;font:15px/1.6 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+.gallery .wrap{width:min(92%,1540px);margin:auto}
+.galleryHead{position:sticky;top:0;z-index:2;border-bottom:1px solid #E2E5EA;background:#fff}
+.galleryHead .wrap,.intro,.density,#filters,.styleCard h2,.shot span{display:flex;align-items:center}
+.galleryHead .wrap{gap:12px;height:68px;font-size:14px;color:#5F6774}
+.galleryHead .brand{color:#1B1F26}
+#saved{margin-left:auto}
+#saved b{font:inherit;color:#5F6774}
+#compare{min-height:35px;padding:0 12px}
+.gallery button[aria-pressed=true]{color:#2456C4;background:#EAF0FC}
+button[data-star][aria-pressed=true] svg{fill:currentColor}
+.intro{justify-content:space-between;gap:12px;margin:32px 0 22px}
+.intro h1{font-size:26px;letter-spacing:.02em;line-height:1.4;margin:0}
+.intro p{font-size:14px;margin:6px 0 0;color:#5F6774}
+.density{border:1px solid #E2E5EA;border-radius:6px;padding:3px}
+.density button{min-height:30px;padding:0 10px;color:#5F6774}
+#filters{gap:24px;overflow:auto;border-bottom:1px solid #E2E5EA;margin-bottom:23px}
+#filters button{padding:0 2px 10px;gap:7px;color:#5F6774;border-radius:0}
+#filters button[aria-pressed=true]{background:#fff;box-shadow:inset 0 -2px #2456C4}
+#filters small{font-weight:400;font-size:12px;opacity:.8}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 22px;padding:0 0 50px}
+#cards.large{grid-template-columns:repeat(2,minmax(0,1fr))}
+.styleCard{position:relative;min-width:0;container-type:inline-size}
+.styleCard a{text-decoration:none;color:#1B1F26;display:block;border-radius:6px}
+.styleCard h2{gap:10px;margin:12px 42px 0 0}
+.styleCard small{font-size:12px;font-weight:600;color:#5F6774;background:#F6F7F9;border:1px solid #E2E5EA;padding:0 6px;border-radius:4px}
+.styleCard p{margin:4px 28px 0 0;color:#5F6774;font-size:13px}
+.styleCard button{position:absolute;right:0;top:calc((100cqw * .625) + 7px);color:#5F6774}
+.shot{aspect-ratio:1.6;background:#F6F7F9;border:1px solid #E2E5EA;border-radius:6px;position:relative;overflow:hidden}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top;position:absolute;inset:0}
+.shot span{opacity:0;position:absolute;right:14px;bottom:14px;padding:6px 10px;border-radius:5px;color:#fff;background:#2456C4;font-size:13px;gap:7px}
+.shot svg{width:15px;height:15px}
+.styleCard a:hover .shot,.styleCard a:focus-visible .shot{border-color:#2456C4;box-shadow:0 6px 24px rgb(21 34 60 / 10%)}
+.styleCard a:hover h2{color:#2456C4}
+.styleCard a:hover .shot span,.styleCard a:focus-visible .shot span{opacity:1}
+#empty{text-align:center;color:#5F6774}
+#empty button{margin:16px auto}
+@media(max-width:1050px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}#filters{gap:16px}}
+@media(max-width:720px){
+  #cards,#cards.large{grid-template-columns:100%}
+  .galleryHead .wrap{gap:5px;height:55px}
+  .galleryHead .wrap>span{display:none}
+  #compare{font-size:12px;padding:0 6px}#compare svg{display:none}
+  .intro{margin:20px 0}.intro h1{font-size:22px}.intro p{font-size:13px}
+  .density{display:none}
+}
+
+/* Style switcher: ids keep it the same in every style. */
+#pswitch{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:4px;padding:5px 7px;border:1px solid #E2E5EA;background:#fff;box-shadow:0 4px 24px rgb(26 43 77 / 18%);border-radius:10px;font:14px/1.4 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:#1B1F26;letter-spacing:0;text-transform:none}
+#pswitch[hidden]{display:none}
+#pswitch button,#pswitch select{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;min-height:34px;padding:0 8px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:500;line-height:1;color:#1B1F26}
+#pswitch select{padding:0 10px;background:#F6F7F9;width:170px;font-size:14px}
+#pswitch button:hover,#pswitch select:hover{background:#F3F5F8}
+#pswitch button:focus-visible,#pswitch select:focus-visible{outline:2px solid #2456C4;outline-offset:1px}
+#pswitch button[aria-pressed=true]{color:#2456C4;background:#EAF0FC}
+#pswitch svg{width:18px;height:18px;flex:none}
+#pswitch .sep{width:1px;height:20px;background:#E2E5EA;margin:0 3px}
+@media(max-width:720px){#pswitch{gap:0}#pswitch #overview span,#pswitch .sep{display:none}#pswitch select{width:140px}}
+
+/* Editor defaults. Every style overrides what it needs. */
+.variant{padding-bottom:76px}
+.variant #toast{bottom:82px}
+.variant main>*{min-width:0}
+.variant :is(button,input,select){scroll-margin-bottom:84px}
+.variant #preview{grid-area:p}
+.variant aside{grid-area:a}
+.variant main>.summary{grid-area:i}
+.variant .timeline{grid-area:t}
+.variant footer{grid-area:f}
+.variant #frameIndex{grid-area:fr}
+.variant #counter{grid-area:d}
+.variant #keypad{grid-area:k}
+.variant #clipList{grid-area:l}
+.variant #startFrame{grid-area:x}
+.variant #endFrame{grid-area:y}
+.variant main>.summary{border:1px solid var(--border);border-radius:6px}
+.module{border:1px solid var(--border);border-radius:6px;padding:14px 16px;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:10px}
+.module h2{font-size:14px}
+.module small,.module>span{color:var(--muted);font-size:12px}
+#counter{align-items:center;gap:3px}
+#counter b{font:500 clamp(30px,3.2vw,48px)/1.2 Bahnschrift,"Segoe UI",sans-serif;letter-spacing:-.01em}
+#counter button{background:var(--surface);padding-inline:12px}
+#counter .row{margin-top:8px}
+#frameIndex,#clipList{justify-content:flex-start}
+.frameGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.frameGrid button,#startFrame button,#endFrame button{position:relative;overflow:hidden;padding:0;width:100%;background:var(--surface);aspect-ratio:16/9;min-height:0}
+.frameGrid img,#startFrame img,#endFrame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frameGrid span{position:absolute;bottom:4px;left:5px;background:var(--shade);font-size:11px;padding:1px 5px;border-radius:3px;color:#fff}
+.frameGrid button:hover,#startFrame button:hover,#endFrame button:hover,.clipRows button:hover{outline:2px solid var(--accent);outline-offset:1px}
+.clipRows{display:grid;gap:8px;max-height:280px;overflow:auto;padding:3px}
+.clipRows button{padding:8px;justify-content:flex-start;gap:12px;background:var(--surface);text-align:left}
+.clipRows img{width:41%;max-width:115px;border-radius:4px}
+.clipRows small{display:block}
+#keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;align-content:center}
+#keypad button{font-size:12px;flex-direction:column;background:var(--surface);gap:5px;padding:10px 5px}
+#keypad button:hover{background:var(--sel);color:var(--accent)}
+
+@media(min-width:981px){
+  .variant main{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"p a" "p i" "t t" "f f"}
+}
+/* Narrow windows: one column in a fixed order. Styles keep their colors and type. */
+@media(max-width:980px){
+  .variant main{display:flex;flex-direction:column;gap:12px}
+  .variant #stage{height:auto;min-height:0;max-height:none;aspect-ratio:16/9}
+  .variant #preview{order:1}
+  .variant #counter{order:2}
+  .variant .timeline{order:3}
+  .variant #keypad{order:4}
+  .variant aside{order:5}
+  .variant #frameIndex,.variant #clipList{order:6}
+  .variant #startFrame,.variant #endFrame{order:7}
+  .variant main>.summary{order:8}
+  .variant footer{order:9}
+  .variant .frameGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .variant #startFrame,.variant #endFrame{display:grid;grid-template-columns:1fr 2fr}
+}

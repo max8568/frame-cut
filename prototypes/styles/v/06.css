@@ -1,0 +1,89 @@
+/* 06 綠格稿紙：面板是綠色方格稿紙，上下有雙線，字是藍黑墨水色的明體；工具放左側像在填表。 */
+:root{
+  --bg:#FFFFFF;--surface:#F3F8F4;--border:#CFE5D3;--ink:#1F2F5C;--muted:#55617E;--faint:#8D97AD;
+  --accent:#1F2F5C;--green:#2F7D4F;--rule:#7FB28C;--hover:#EEF6F0;--sel:#E8F2EA;
+  --black:#EEF5EF;--shade:rgb(31 47 92 / 42%);
+  --paper:linear-gradient(#CFE5D3 1px,transparent 1px) -1px -1px/24px 24px,linear-gradient(90deg,#CFE5D3 1px,transparent 1px) -1px -1px/24px 24px,#FFFFFF;
+  --font:"Noto Serif TC","PMingLiU","MingLiU",serif;
+}
+body{background:var(--bg);font-family:var(--font);font-weight:500;font-variant-numeric:tabular-nums}
+h2{font-weight:700;letter-spacing:.06em}
+.brand{font:700 23px var(--font);letter-spacing:.01em}
+.brand svg{color:var(--green)}
+
+/* Square, ink-drawn buttons. */
+button{border-radius:2px;font-weight:600}
+.primary,.outline,.tint{border-radius:2px;padding:0 18px}
+.outline{background:var(--bg);border:1px solid var(--ink)}
+.outline:hover{background:var(--sel)}
+.primary,.primary:disabled,.tint{background:var(--ink);color:#fff;border:1px solid var(--ink)}
+.primary:hover,.tint:hover{filter:none;background:#2B3F75}
+
+/* Header row of the manuscript paper: double rules top and bottom. */
+header{border:0;background:var(--bg);box-shadow:inset 0 -1px var(--rule),inset 0 -4px var(--bg),inset 0 -5px var(--rule)}
+.bar{width:min(95%,1400px);height:auto;min-height:60px}
+.divider{background:var(--rule)}
+#filename{font-weight:600;font-size:16px}
+#sample{background:var(--sel);border:1px solid var(--rule);border-radius:0;color:var(--green)}
+
+main{width:min(95%,1400px);margin-top:12px;gap:14px 24px}
+
+/* Panels are sheets of green-grid paper framed by double rules. */
+aside,.timeline,.variant main>.summary,#preview{background:var(--paper);border:0;border-radius:0;
+  border-block:5px double var(--rule);box-shadow:inset 1px 0 var(--rule),inset -1px 0 var(--rule)}
+#preview{padding:12px 12px 0}
+#stage{background:var(--black);border-radius:0;outline:1px solid var(--rule)}
+#loading{color:var(--muted)}
+.controls{height:58px;padding:8px 4px 0}
+.clock{color:var(--muted);font-size:15px}
+#now{color:var(--ink);font-weight:700}
+#play{border-radius:2px;background:var(--ink);color:#fff;width:40px;height:40px}
+.controls button:not(#play){color:var(--ink)}
+input[type=range]{background:linear-gradient(to right,var(--green) var(--fill,0%),var(--border) 0);height:3px;border-radius:0}
+input[type=range]::-webkit-slider-thumb{background:var(--ink);border-radius:0;width:8px;height:16px}
+
+/* The tool panel reads like a form: labels sit on the lines. */
+nav{border-bottom:1px solid var(--rule);background:rgb(255 255 255 / 70%)}
+nav button{height:48px;font-size:16px;border-radius:0;color:var(--muted);font-weight:600}
+nav button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px var(--ink);background:rgb(232 242 234 / 70%)}
+.panel{padding:12px 22px 14px;gap:10px}
+.row button{color:var(--muted)}
+label{color:var(--muted);font-size:13px;line-height:24px;margin:0}
+input:not([type=range]){background:transparent;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;color:var(--ink);font-weight:600;font-size:20px;padding:2px 4px;height:44px}
+.fields input{letter-spacing:.08em}
+input:not([type=range]):focus{background:rgb(232 242 234 / 80%)}
+.fields button{border:1px solid var(--ink);background:var(--bg);color:var(--ink);margin-top:10px}
+.fields button:hover{background:var(--sel);color:var(--ink)}
+.duration{border-bottom:5px double var(--rule);padding-bottom:12px;font-size:14px}
+.duration strong{font-size:20px;font-weight:700}
+#ratios button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.variant main>.summary{padding:8px 20px}
+.summary table{border-collapse:collapse}
+.summary th,.summary td{padding:0;height:28px;border-bottom:1px solid var(--rule)}
+.summary thead th{color:var(--green);font-weight:700}
+.summary tbody{color:var(--ink);font-weight:600}
+.sourceDetails{border-top:0;padding-top:8px;margin-top:4px}
+
+.timeline{padding:12px 12px 12px}
+.tools{padding:0 8px 10px}
+.tools h2{font-size:16px}
+.tools #split{border:1px solid var(--ink);background:var(--bg)}
+.hint{color:var(--muted)}
+.zoom button{color:var(--ink)}
+#ruler{color:var(--green);font-weight:600}
+#ruler i{background:var(--rule)}
+#ruler i.major{background:var(--green)}
+#strip{border-radius:0;outline:1px solid var(--rule)}
+#wave{--accent:#2F7D4F;background:rgb(232 242 234 / 85%)}
+#selection{border-block-width:2px}
+#selection i{width:12px;border-radius:0}
+#head,#head:before{background:var(--green)}
+#head:before{border-radius:0;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
+footer{padding:0 4px}
+dialog{border:0;border-radius:0;border-block:5px double var(--rule);background:var(--paper)}
+#toast{border-radius:0;background:var(--ink)}
+@media(min-width:981px){
+  .v06 main{grid-template-columns:340px minmax(0,1fr);grid-template-areas:"a p" "i p" "t t" "f f"}
+  #stage{height:auto;flex:1;min-height:0;max-height:none;aspect-ratio:auto}
+}

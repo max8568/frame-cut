@@ -1,0 +1,102 @@
+/* 26 巨型時間碼：播放位置用超大細字橫跨頂端，其他元件縮小、安靜地排在下面。 */
+:root{
+  --page:#FFFFFF;--bg:#FFFFFF;--surface:#F4F4FA;--border:#E3E3EE;
+  --ink:#10153D;--muted:#5B6072;--faint:#9497A8;--accent:#3B2EF0;
+  --hover:#F4F4FA;--sel:#ECEBFE;--black:#EEEEF5;--shade:rgb(16 21 61 / 46%);
+  --display:"Segoe UI Variable Display","Segoe UI Variable","Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --font:"Segoe UI Variable Text","Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+body{background:var(--page);font:14px/1.55 var(--font)}
+h2,.tools h2,.module h2{font-size:14px;font-weight:600}
+button{border-radius:6px;font-size:13px;font-weight:500}
+.primary,.outline,.tint{min-height:34px;padding:0 14px;border-radius:6px}
+.outline{border:1px solid var(--border)}
+.primary,.primary:disabled{background:var(--accent);color:#fff}
+
+header{border-bottom:1px solid var(--border)}
+.brand{font:600 18px var(--display);letter-spacing:-.2px;gap:8px}
+.brand svg{width:24px;height:24px;color:var(--accent)}
+#filename{font-size:13px;font-weight:500}
+#sample{border:0;background:var(--sel);color:var(--accent);border-radius:999px;padding:1px 9px}
+
+/* The giant timecode */
+#counter{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label label" "time steps";align-items:end;gap:0 24px;border:0;border-radius:0;background:none;padding:0 0 10px;border-bottom:1px solid var(--border)}
+#counter>span{grid-area:label;font-size:13px;color:var(--accent);font-weight:600;letter-spacing:.02em}
+#counter b{grid-area:time;font:300 150px/.96 var(--display);font-weight:200;font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:var(--ink);margin-left:-6px}
+#counter .row{grid-area:steps;margin:0 0 18px;gap:6px}
+#counter button{background:none;border:1px solid var(--border);color:var(--muted);font-size:13px;min-height:32px;padding:0 12px;border-radius:999px}
+#counter button:hover{border-color:var(--accent);color:var(--accent);background:var(--sel)}
+
+/* Quiet preview */
+#stage{border-radius:4px;background:var(--black)}
+#loading{color:var(--muted)}
+.controls{height:46px;padding-top:6px}
+.clock{font-size:13px}
+#now{font-weight:600}
+#play{width:36px;height:36px;min-height:36px;background:var(--accent);color:#fff}
+.transport button:not(#play) svg,.controls svg{width:18px;height:18px}
+select{font-size:13px}
+input[type=range]{height:3px;background:linear-gradient(to right,var(--accent) var(--fill,0%),var(--border) 0)}
+input[type=range]::-webkit-slider-thumb{background:var(--accent);width:11px;height:11px}
+
+/* Quiet tools */
+aside{border:0;border-left:1px solid var(--border);border-radius:0;padding-left:4px}
+nav{border-bottom:1px solid var(--border);gap:18px;padding:0 18px}
+nav button{flex:none;height:42px;font-size:13px;padding:0 2px}
+nav button svg{width:15px;height:15px}
+nav button[aria-pressed=true]{box-shadow:inset 0 -2px var(--accent);color:var(--ink)}
+.panel{padding:14px 18px;gap:10px}
+label,p,.duration,.summary,.hint,footer{font-size:12px}
+input:not([type=range]){border-radius:4px;border:1px solid var(--border);background:var(--bg);padding:6px 8px}
+.fields input{font:400 16px var(--display);letter-spacing:.02em}
+.fields button{font-size:12px}
+.duration{font-size:13px}
+.duration strong{font:600 14px var(--display)}
+.panel>button{min-height:36px}
+.tint{background:var(--accent);color:#fff;border:0}
+#ratios button{min-height:32px}
+#ratios button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.variant main>.summary{border:0;border-left:1px solid var(--border);border-radius:0;background:none;padding:6px 22px 0}
+.summary thead{font-size:11px}
+.summary th,.summary td{padding:2px 0}
+.sourceDetails{font-size:11px}
+
+/* Compact timeline */
+.timeline{border:0;border-top:1px solid var(--border);border-radius:0;padding:8px 0 0}
+.tools{padding:0 2px 6px;gap:12px}
+.tools h2{font-size:13px}
+.tools h2 svg{display:none}
+.tools #split{min-height:28px;padding:0 10px;font-size:12px}
+#clipCount,.hint{font-size:12px}
+.zoom button{min-height:28px}
+#scroll{padding:0 12px}
+#track{height:96px}
+#ruler{height:24px;font-size:10px}
+#ruler i{top:16px;height:4px}
+#ruler i.major{top:13px;height:7px}
+#strip{height:72px;border-radius:3px}
+#frames{height:46px}
+#wave{height:26px;background:var(--surface)}
+#selection{top:24px;border-block-width:2px}
+#selection i{width:10px}
+#selection i:after{height:14px}
+#head{top:2px;background:var(--accent)}
+#head:before{background:var(--accent);width:12px;height:14px;left:-5px;top:-2px}
+
+footer{margin-top:0}
+dialog{border-radius:10px}
+#toast{border-radius:999px;background:var(--ink)}
+
+@media(max-width:980px){
+  #counter{grid-template-columns:1fr;grid-template-areas:"label" "time" "steps"}
+  #counter b{font-size:min(104px,22vw)}
+  #counter .row{margin:6px 0 0}
+  aside,.variant main>.summary{border-left:0;padding-left:0}
+}
+@media(max-width:600px){#frames{height:46px}#strip{height:72px}#track{height:96px}}
+@media(min-width:981px){
+  .bar{height:56px}
+  body.variant main{margin-top:14px;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"d d" "p a" "p i" "t t" "f f";grid-template-rows:auto auto 1fr auto auto;gap:14px 28px}
+  #stage{height:388px;max-height:none;min-height:0;aspect-ratio:auto}
+}

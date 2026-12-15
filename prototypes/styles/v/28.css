@@ -1,0 +1,94 @@
+/* 28 劇場模式：預覽占大半個畫面，常用按鍵和精簡時間軸收在預覽下方同一條白色工具列，工具放右側窄欄。 */
+:root{
+  --page:#F4F4F3;--bg:#FFFFFF;--surface:#F1F0EE;--border:#E4E2DF;
+  --ink:#1C1B1A;--muted:#5F5C58;--faint:#97938D;--accent:#B91C1C;
+  --hover:#F4F3F1;--sel:#F1EFEC;--black:#E6E4E1;--shade:rgb(28 27 26 / 48%);
+  --dock:0 10px 34px rgb(28 27 26 / 9%),0 1px 3px rgb(28 27 26 / 6%);
+  --font:"Franklin Gothic Medium","Franklin Gothic Book","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+body{background:var(--page);font-family:var(--font)}
+h2,.tools h2{font-weight:500}
+button{border-radius:10px;font-weight:500}
+.primary,.outline,.tint{border-radius:10px}
+.outline{background:var(--bg);border:1px solid var(--border)}
+.primary,.primary:disabled{background:var(--accent);color:#fff}
+
+header{border:0}
+.brand{font:500 21px var(--font);letter-spacing:0}
+.brand svg{color:var(--ink);width:28px;height:28px}
+#filename{font-size:15px;font-weight:400;color:var(--muted)}
+#sample{border:0;background:var(--surface);border-radius:6px}
+
+/* The big screen */
+#stage{border-radius:16px;background:var(--black)}
+#loading{color:var(--muted)}
+.controls{height:52px;padding:6px 6px 0}
+.clock{font-size:15px}
+#play{width:42px;height:42px;background:var(--ink);color:#fff}
+input[type=range]{background:linear-gradient(to right,var(--ink) var(--fill,0%),#D6D3CF 0)}
+input[type=range]::-webkit-slider-thumb{background:var(--ink)}
+
+/* The dock: keypad on top, timeline below, one white surface */
+#keypad{background:var(--bg);border:0;border-radius:20px 20px 0 0;box-shadow:var(--dock);clip-path:inset(-40px -40px 0 -40px);padding:10px 14px 4px;grid-template-columns:repeat(8,1fr);gap:4px}
+#keypad button{flex-direction:row;gap:7px;background:none;font-size:13px;font-weight:500;color:var(--ink);min-height:40px;padding:0 6px;border-radius:12px}
+#keypad button svg{width:19px;height:19px;color:var(--muted)}
+#keypad button:hover{background:var(--surface);color:var(--ink)}
+#keypad button:hover svg{color:var(--ink)}
+#keypad button[data-command=remove] svg{color:var(--accent)}
+.timeline{background:var(--bg);border:0;border-radius:0 0 20px 20px;box-shadow:var(--dock);clip-path:inset(0 -40px -40px -40px);padding:2px 14px 12px}
+.tools{padding:6px 8px 6px;gap:12px;border-top:1px solid var(--border)}
+.tools h2{font-size:14px}
+.tools #split{min-height:30px;background:var(--surface);border:0}
+.hint,#clipCount{font-size:12px}
+.zoom button{min-height:30px}
+#track{height:104px}
+#ruler{height:26px;font-size:11px}
+#ruler i{top:18px}
+#ruler i.major{top:14px}
+#strip{height:78px;border-radius:8px}
+#frames{height:50px}
+#wave{height:28px;background:var(--surface);--accent:#6E6A64}
+#selection{top:26px;border-block:2px solid var(--ink)}
+#selection i{background:var(--ink);width:12px}
+#inHandle{border-radius:8px 0 0 8px}
+#outHandle{border-radius:0 8px 8px 0}
+#head,#head:before{background:var(--accent)}
+#head{top:2px;width:2px}
+
+/* Narrow tool column */
+aside,.variant main>.summary{background:var(--bg);border:0;border-radius:16px;box-shadow:0 1px 3px rgb(28 27 26 / 6%)}
+nav{border:0;margin:10px 10px 0;background:var(--surface);border-radius:12px;padding:4px}
+nav button{height:38px;border-radius:9px;font-size:14px}
+nav button[aria-pressed=true]{box-shadow:0 1px 3px rgb(28 27 26 / 14%);background:var(--bg);color:var(--ink)}
+.panel{padding:16px 18px 18px;gap:12px;justify-content:flex-start}
+.panel h2{font-size:15px}
+input:not([type=range]){border:0;background:var(--surface);border-radius:8px}
+.fields{gap:10px}
+.fields input{font-size:16px}
+.duration{border-bottom:1px solid var(--border)}
+.tint{background:var(--ink);color:#fff;border:0}
+#remove,#cancel{border:1px solid var(--border)}
+#ratios button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.variant main>.summary{padding:12px 18px}
+.summary table{font-size:12px}
+
+footer{padding:0 8px}
+dialog{border:0;border-radius:18px;box-shadow:0 24px 60px rgb(28 27 26 / 20%)}
+#toast{border-radius:12px}
+
+@media(max-width:980px){
+  #keypad{grid-template-columns:repeat(4,1fr);border-radius:20px;clip-path:none}
+  .timeline{border-radius:20px;clip-path:none}
+  #stage{border-radius:12px}
+}
+@media(max-width:600px){#frames{height:50px}#strip{height:78px}#track{height:104px}}
+@media(min-width:981px){
+  .bar{height:56px}
+  .bar,body.variant main{width:min(96%,1400px)}
+  body.variant main{margin-top:6px;grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"p a" "k i" "t i" "f f";grid-template-rows:auto auto 1fr auto;gap:0 20px}
+  #stage{height:60vh;max-height:none;min-height:0;aspect-ratio:auto}
+  #preview{margin-bottom:10px}
+  aside{align-self:start}
+  main>.summary{align-self:start}
+  footer{margin-top:14px}
+}
