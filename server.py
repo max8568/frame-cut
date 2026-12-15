@@ -1,0 +1,171 @@
+"""FrameCut: a loopback-only video editor. Requires Python 3.10+ and FFmpeg."""
+import json
+import os
+from pathlib import Path
+import secrets
+import shutil
+import subprocess as sp
+import sys
+import tempfile
+import threading
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+ROOT = Path(__file__).resolve().parent
+PORT = int(os.getenv("FRAMECUT_PORT", "8765"))
+HOST = f"127.0.0.1:{PORT}"
+SITE = "http://" + HOST
+STATIC = {"/": "index.html", "/style.css": "style.css", "/editor.js": "editor.js",
+          "/coast.mp4": "coast.mp4", "/strip.jpg": "strip.jpg"}
+TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mp4": "video/mp4", ".jpg": "image/jpeg"}
+outputs = {}
+# Only accept self-contained media, never playlists or external resources.
+MEDIA = ["-protocol_whitelist", "file", "-format_whitelist", "mov,matroska,webm,avi,mpeg,mpegts,flv,asf,ogg"]
+
+
+def export_args(source, edit, output):
+    probe = sp.check_output(["ffprobe", "-v", "error", *MEDIA, "-show_streams",
+                             "-of", "json", source], timeout=45)
+    streams = json.loads(probe)["streams"]
+    audio = any(s["codec_type"] == "audio" for s in streams)
+    if not any(s["codec_type"] == "video" for s in streams):
+        raise ValueError("沒有影像軌")
+    ranges = edit["ranges"]
+    if not ranges or len(ranges) > 500:
+        raise ValueError("片段數量須介於 1 到 500")
+    filters, inputs = [], []
+    offset = ranges[0][0]
+    duration = previous = 0
+    for i, (start, end) in enumerate(ranges):
+        if not (previous <= start < end < 1e8):
+            raise ValueError("片段時間無效")
+        previous = end
+        duration += end - start
+        spec = f"start={start-offset:.7f}:end={end-offset:.7f}"
+        filters.append(f"[0:V:0]trim={spec},setpts=PTS-STARTPTS[v{i}]")
+        inputs.append(f"[v{i}]")
+        if audio:
+            filters.append(f"[0:a:0]atrim={spec},asetpts=PTS-STARTPTS[a{i}]")
+            inputs.append(f"[a{i}]")
+    filters.append("".join(inputs) + f"concat=n={len(ranges)}:v=1:a={int(audio)}[video]" +
+                   ("[audio]" if audio else ""))
+    x, y, w, h = edit["crop"]
+    if not (0 < w <= 1 and 0 < h <= 1 and 0 <= x <= 1.000001-w and 0 <= y <= 1.000001-h):
+        raise ValueError("裁切範圍無效")
+    filters.append(f"[video]crop=trunc(iw*{w:.9f}/2)*2:trunc(ih*{h:.9f}/2)*2:"
+                   f"trunc(iw*{x:.9f}/2)*2:trunc(ih*{y:.9f}/2)*2[out]")
+    args = ["ffmpeg", "-nostdin", "-v", "error", "-progress", "pipe:1", *MEDIA,
+            "-ss", f"{offset:.7f}", "-t", f"{previous-offset:.7f}", "-i", source, "-filter_complex", ";".join(filters),
+            "-map", "[out]"]
+    if audio:
+        args += ["-map", "[audio]", "-c:a", "aac", "-b:a", "192k"]
+    return args + ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+                   "-pix_fmt", "yuv420p", "-movflags", "+faststart", output], duration
+
+
+def expire(key):
+    folder = outputs.pop(key, None)
+    if folder:
+        folder.cleanup()
+
+
+class Handler(BaseHTTPRequestHandler):
+    def allowed(self):
+        if self.headers.get("Host") != HOST or self.headers.get("Origin", SITE) != SITE:
+            self.send_error(403)
+            return False
+        return True
+
+    def do_GET(self):
+        if not self.allowed():
+            return
+        if self.path in STATIC:
+            self.file(ROOT / STATIC[self.path])
+        elif folder := outputs.pop(self.path, None):
+            with folder as tmp:
+                self.file(Path(tmp) / "output.mp4")
+        else:
+            self.send_error(404)
+
+    def file(self, path):
+        with path.open("rb") as src:
+            self.send_response(200)
+            self.send_header("Content-Type", TYPES[path.suffix])
+            self.send_header("Content-Length", str(path.stat().st_size))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Frame-Options", "DENY")
+            self.end_headers()
+            shutil.copyfileobj(src, self.wfile)
+
+    def report(self, **data):
+        self.wfile.write((json.dumps(data) + "\n").encode())
+
+    def do_POST(self):
+        if not self.allowed():
+            return
+        if self.path != "/export" or not self.headers.get("X-FrameCut"):
+            self.send_error(400)
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson")
+        self.end_headers()
+        folder = tempfile.TemporaryDirectory(prefix="framecut-")
+        try:
+            source = Path(folder.name) / "source"
+            output = source.with_name("output.mp4")
+            remaining = int(self.headers["Content-Length"])
+            with source.open("wb") as dest:
+                while remaining:
+                    chunk = self.rfile.read(min(remaining, 1024 * 1024))
+                    if not chunk:
+                        return
+                    dest.write(chunk)
+                    remaining -= len(chunk)
+            args, duration = export_args(source, json.loads(self.headers["X-FrameCut"]), output)
+            with sp.Popen(args, stdout=sp.PIPE) as proc:
+                try:
+                    for line in proc.stdout:
+                        if line.startswith(b"out_time_us="):
+                            value = line.strip().split(b"=")[1]
+                            if value.isdigit():
+                                self.report(progress=min(99, int(int(value) / 10000 / duration)))
+                except OSError:
+                    proc.kill()
+                    raise
+            if proc.returncode or not output.stat().st_size:
+                raise RuntimeError("無法編碼")
+            source.unlink()
+            key = "/result/" + secrets.token_hex(24)
+            outputs[key] = folder
+            folder = None
+            timer = threading.Timer(600, expire, args=(key,))
+            timer.daemon = True
+            timer.start()
+            self.report(url=key)
+        except (OSError, ValueError, TypeError, KeyError, RuntimeError, sp.SubprocessError) as exc:
+            print(exc, file=sys.stderr)
+            self.report(error="匯出失敗，請確認影片格式、裁切範圍與磁碟空間。")
+        finally:
+            if folder:
+                folder.cleanup()
+
+
+if __name__ == "__main__":
+    if not all(shutil.which(tool) for tool in ("ffmpeg", "ffprobe")):
+        sys.exit("請先安裝 FFmpeg，確認 ffmpeg 和 ffprobe 都在 PATH 中。")
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    except OSError:
+        if "--open" not in sys.argv:
+            raise
+        from urllib.request import urlopen
+        with urlopen(SITE, timeout=2) as response:
+            if b"<title>FrameCut" not in response.read(512):
+                sys.exit("連接埠已被其他程式使用。")
+        webbrowser.open(SITE)
+        sys.exit()
+    with server:
+        print(SITE, flush=True)
+        if "--open" in sys.argv:
+            webbrowser.open(SITE)
+        server.serve_forever()
