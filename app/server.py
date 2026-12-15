@@ -1,4 +1,5 @@
 """FrameCut: a loopback-only video editor. Requires Python 3.10+ and FFmpeg."""
+from http.client import HTTPConnection, HTTPException
 import json
 import os
 from pathlib import Path
@@ -12,11 +13,13 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = Path(__file__).resolve().parent
+WEB = ROOT / "web"
+ASSETS = ROOT / "assets"
 PORT = int(os.getenv("FRAMECUT_PORT", "8765"))
 HOST = f"127.0.0.1:{PORT}"
 SITE = "http://" + HOST
-STATIC = {"/": "index.html", "/style.css": "style.css", "/editor.js": "editor.js",
-          "/coast.mp4": "coast.mp4", "/strip.jpg": "strip.jpg"}
+STATIC = {"/": WEB / "index.html", "/style.css": WEB / "style.css", "/editor.js": WEB / "editor.js",
+          "/coast.mp4": ASSETS / "coast.mp4", "/strip.jpg": ASSETS / "strip.jpg"}
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mp4": "video/mp4", ".jpg": "image/jpeg"}
 outputs = {}
 # Only accept self-contained media, never playlists or external resources.
@@ -80,7 +83,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():
             return
         if self.path in STATIC:
-            self.file(ROOT / STATIC[self.path])
+            self.file(STATIC[self.path])
         elif folder := outputs.pop(self.path, None):
             with folder as tmp:
                 self.file(Path(tmp) / "output.mp4")
@@ -150,11 +153,97 @@ class Handler(BaseHTTPRequestHandler):
                 folder.cleanup()
 
 
+CONTROL = "/framecut/control"
+
+
+class EditorHandler(Handler):
+    """Only the main editor accepts close requests, never the prototype servers."""
+    token = secrets.token_hex(32)
+    lock = threading.Lock()
+    transfers = 0
+    closing = False
+
+    def do_HEAD(self):
+        if not self.allowed():
+            return
+        if self.path != CONTROL or "Origin" in self.headers or "Sec-Fetch-Mode" in self.headers:
+            self.send_error(404)
+            return
+        self.send_response(200)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-FrameCut-Instance", self.token)
+        self.end_headers()
+
+    def transfer(self, run):
+        with self.lock:
+            if self.closing:
+                self.send_error(503)
+                return
+            EditorHandler.transfers += 1
+        try:
+            run()
+        finally:
+            with self.lock:
+                EditorHandler.transfers -= 1
+
+    def do_GET(self):
+        if self.path.startswith("/result/"):
+            self.transfer(super().do_GET)
+        else:
+            super().do_GET()
+
+    def do_POST(self):
+        if self.path != CONTROL:
+            return self.transfer(super().do_POST)
+        if not self.allowed():
+            return
+        if "Origin" in self.headers or self.headers.get("X-FrameCut-Close") != self.token:
+            self.send_error(403)
+            return
+        with self.lock:
+            if self.transfers or outputs:
+                self.send_error(409)
+                return
+            EditorHandler.closing = True
+        self.send_response(200)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        self.server.shutdown()
+
+
+def close_editor():
+    client = HTTPConnection("127.0.0.1", PORT, timeout=3)
+    try:
+        client.request("HEAD", CONTROL)
+        response = client.getresponse()
+        token = response.getheader("X-FrameCut-Instance")
+        response.read()
+        if response.status != 200 or not token:
+            sys.exit(f"連接埠 {PORT} 並非可關閉的 FrameCut 正式版，未停止任何程式。")
+        client.request("POST", CONTROL, headers={"X-FrameCut-Close": token})
+        response = client.getresponse()
+        response.read()
+        if response.status == 409:
+            sys.exit("影片正在匯出或等待下載。請等下載完成後再執行 close.cmd。")
+        if response.status != 200:
+            sys.exit("FrameCut 未接受關閉要求。")
+        print("FrameCut 已關閉。")
+    except ConnectionRefusedError:
+        print("FrameCut 未執行。")
+    except (OSError, HTTPException) as exc:
+        sys.exit(f"無法確認 FrameCut 的狀態。{exc}")
+    finally:
+        client.close()
+
+
 if __name__ == "__main__":
+    if "--close" in sys.argv:
+        close_editor()
+        sys.exit()
     if not all(shutil.which(tool) for tool in ("ffmpeg", "ffprobe")):
         sys.exit("請先安裝 FFmpeg，確認 ffmpeg 和 ffprobe 都在 PATH 中。")
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+        server = ThreadingHTTPServer(("127.0.0.1", PORT), EditorHandler)
     except OSError:
         if "--open" not in sys.argv:
             raise
@@ -168,4 +257,4 @@ if __name__ == "__main__":
         print(SITE, flush=True)
         if "--open" in sys.argv:
             webbrowser.open(SITE)
-        server.serve_forever()
+        server.serve_forever(poll_interval=0.1)

@@ -1,6 +1,19 @@
 # FrameCut
 
-個人用的本機影片剪輯工具。Windows 雙擊 `start.cmd`，或在此目錄執行 `python server.py --open`。需安裝 Python 3.10 以上及 FFmpeg（含 ffprobe、libx264 和 AAC 編碼器），不需額外 Python 套件。建議使用 Edge 或 Chrome。關閉啟動時的終端機即可停止服務。
+個人用的本機影片剪輯工具。Windows 雙擊 `start.cmd`，或在此目錄執行 `python app/server.py --open`。需安裝 Python 3.10 以上及 FFmpeg（含 ffprobe、libx264 和 AAC 編碼器），不需額外 Python 套件。建議使用 Edge 或 Chrome。關閉瀏覽器分頁後服務仍會執行。雙擊 `close.cmd` 可停止正式版，兩套試用版不受影響。
+
+## 資料夾
+
+| 位置 | 用途 |
+| --- | --- |
+| `start.cmd` | 啟動正式版，預設使用本機連接埠 8765 |
+| `close.cmd` | 停止正式版。若正在匯出或等待下載，請等下載完成後再執行。 |
+| `app/server.py` | 提供網頁及 FFmpeg 匯出服務 |
+| `app/web/` | 剪輯頁面、樣式與操作程式 |
+| `app/assets/` | 範例影片和時間軸縮圖 |
+| `tests/` | 在專案根目錄執行 `python -m unittest` 驗證匯出功能 |
+
+本機另外保留兩套試用版。若有 `prototypes/` 資料夾，可雙擊其中的 `layouts.cmd` 比較排版，或雙擊 `styles.cmd` 比較視覺風格。正式版可以獨立使用。
 
 ## 使用方式
 

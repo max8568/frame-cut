@@ -4,7 +4,7 @@ import subprocess as sp
 import tempfile
 import unittest
 
-from server import ROOT, export_args
+from app.server import ASSETS, export_args
 
 
 class ExportTest(unittest.TestCase):
@@ -21,7 +21,7 @@ class ExportTest(unittest.TestCase):
             return streams
 
     def test_trim_delete_and_crop(self):
-        video, audio = self.render(ROOT / "coast.mp4", [[2, 3], [10, 11], [20, 21]],
+        video, audio = self.render(ASSETS / "coast.mp4", [[2, 3], [10, 11], [20, 21]],
                                    [0.25, 0, 0.5, 1])
         self.assertEqual((video["width"], video["height"]), (640, 720))
         self.assertEqual(video["codec_name"], "h264")
@@ -41,4 +41,4 @@ class ExportTest(unittest.TestCase):
         for ranges, crop in [([], [0, 0, 1, 1]), ([[0, 2], [1, 3]], [0, 0, 1, 1]),
                              ([[1, 2]], [0.5, 0, 1, 1])]:
             with self.assertRaises(ValueError):
-                export_args(ROOT / "coast.mp4", dict(ranges=ranges, crop=crop), "unused")
+                export_args(ASSETS / "coast.mp4", dict(ranges=ranges, crop=crop), "unused")
