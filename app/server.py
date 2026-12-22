@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
 ASSETS = ROOT / "assets"
-PORT = int(os.getenv("FRAMECUT_PORT", "8765"))
+PORT = int(os.getenv("FRAMECUT_PORT", "8768"))
 HOST = f"127.0.0.1:{PORT}"
 SITE = "http://" + HOST
 STATIC = {"/": WEB / "index.html", "/style.css": WEB / "style.css", "/editor.js": WEB / "editor.js",
@@ -156,6 +156,11 @@ class Handler(BaseHTTPRequestHandler):
 CONTROL = "/framecut/control"
 
 
+class EditorServer(ThreadingHTTPServer):
+    # On Windows SO_REUSEADDR allows two active listeners on the same port.
+    allow_reuse_address = os.name != "nt"
+
+
 class EditorHandler(Handler):
     """Only the main editor accepts close requests, never the prototype servers."""
     token = secrets.token_hex(32)
@@ -211,14 +216,32 @@ class EditorHandler(Handler):
         self.server.shutdown()
 
 
+def editor_token(client):
+    client.request("HEAD", CONTROL)
+    response = client.getresponse()
+    response.read()
+    if response.status == 200:
+        return response.getheader("X-FrameCut-Instance")
+
+
+def open_existing_editor():
+    client = HTTPConnection("127.0.0.1", PORT, timeout=2)
+    try:
+        token = editor_token(client)
+    except (OSError, HTTPException):
+        token = None
+    finally:
+        client.close()
+    if not token:
+        sys.exit(f"無法在連接埠 {PORT} 啟動 FrameCut。請用 FRAMECUT_PORT 指定其他連接埠。")
+    webbrowser.open(SITE)
+
+
 def close_editor():
     client = HTTPConnection("127.0.0.1", PORT, timeout=3)
     try:
-        client.request("HEAD", CONTROL)
-        response = client.getresponse()
-        token = response.getheader("X-FrameCut-Instance")
-        response.read()
-        if response.status != 200 or not token:
+        token = editor_token(client)
+        if not token:
             sys.exit(f"連接埠 {PORT} 並非可關閉的 FrameCut 正式版，未停止任何程式。")
         client.request("POST", CONTROL, headers={"X-FrameCut-Close": token})
         response = client.getresponse()
@@ -243,15 +266,11 @@ if __name__ == "__main__":
     if not all(shutil.which(tool) for tool in ("ffmpeg", "ffprobe")):
         sys.exit("請先安裝 FFmpeg，確認 ffmpeg 和 ffprobe 都在 PATH 中。")
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", PORT), EditorHandler)
+        server = EditorServer(("127.0.0.1", PORT), EditorHandler)
     except OSError:
         if "--open" not in sys.argv:
             raise
-        from urllib.request import urlopen
-        with urlopen(SITE, timeout=2) as response:
-            if b"<title>FrameCut" not in response.read(512):
-                sys.exit("連接埠已被其他程式使用。")
-        webbrowser.open(SITE)
+        open_existing_editor()
         sys.exit()
     with server:
         print(SITE, flush=True)
