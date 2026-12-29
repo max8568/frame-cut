@@ -20,7 +20,7 @@
       <span class="divider"></span>
       <button class="outline" id="upload" data-icon="upload">上傳影片</button>
       <input id="file" type="file" accept="video/*,.mkv,.mov" hidden>
-      <button class="primary" id="export" data-icon="download" disabled>匯出影片</button>
+      <button class="primary" id="export" data-icon="download" disabled>匯出</button>
     </div>
   </div>
 </header>
@@ -113,9 +113,9 @@
     </div>
   </section>
   <footer>
-    <div class="videoMeta outputMeta" aria-label="輸出影片資訊">
-      <strong data-icon="download">輸出影片</strong>
-      <span id="outputFormat" title="影片格式">MP4</span>
+    <div class="videoMeta outputMeta" aria-label="輸出資訊">
+      <strong data-icon="download">輸出</strong>
+      <span id="outputFormat" title="檔案格式">MP4</span>
       <span id="info" title="寬 × 高（像素）">—</span>
       <span id="outputTime" title="輸出片長">—</span>
     </div>
@@ -129,9 +129,30 @@
   <dl><dt>播放 / 暫停</dt><dd>空白鍵</dd><dt>移動 0.1 秒</dt><dd>← / →</dd><dt>設為起點 / 終點</dt><dd>I / O</dd><dt>分割</dt><dd>B</dd><dt>刪除選取片段</dt><dd>Delete</dd><dt>重設選取範圍</dt><dd>Esc</dd><dt>復原 / 重做</dt><dd>Ctrl Z / Ctrl Shift Z</dd></dl>
 </dialog>
 <dialog id="saving">
-  <div class="row"><h2 id="status">匯出影片</h2><button data-icon="close" title="關閉"></button></div>
+  <div class="row"><h2 id="status">匯出</h2><button data-icon="close" title="關閉"></button></div>
+  <div id="options">
+    <div class="choices" role="group" aria-label="匯出內容">
+      <button class="outline" data-choice="kind" value="video">影片</button><button class="outline" data-choice="kind" value="audio">聲音</button>
+    </div>
+    <p>格式</p>
+    <div id="videoFormats" class="choices" role="group" aria-label="影片格式">
+      <button class="outline" data-choice="video" value="mp4">MP4</button><button class="outline" data-choice="video" value="mov">MOV</button>
+      <button class="outline" data-choice="video" value="webm">WebM</button>
+    </div>
+    <div id="audioFormats" class="choices" role="group" aria-label="聲音格式" hidden>
+      <button class="outline" data-choice="audio" value="mp3">MP3</button><button class="outline" data-choice="audio" value="wav">WAV</button>
+      <button class="outline" data-choice="audio" value="m4a">M4A</button>
+    </div>
+    <div id="quality" hidden>
+      <p>音質</p>
+      <div class="choices" role="group" aria-label="音質">
+        <button class="outline" data-choice="bitrate" value="128">128k</button><button class="outline" data-choice="bitrate" value="192">192k</button>
+        <button class="outline" data-choice="bitrate" value="320">320k</button>
+      </div>
+    </div>
+    <label for="output">檔案名稱</label><input id="output" maxlength="150">
+  </div>
   <p id="description"></p>
-  <div id="options"><label for="output">檔案名稱</label><input id="output" maxlength="150"><p>MP4 · H.264 · 保留原片第一條音軌（若有）</p></div>
   <progress id="progress" max="100" hidden></progress>
   <button class="primary" id="render" data-icon="download">開始匯出</button>
 </dialog>

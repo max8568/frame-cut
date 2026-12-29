@@ -587,19 +587,39 @@ function exportRanges() {
 }
 
 const saving=$('saving')
+const choice={kind:'video',video:'mp4',audio:'mp3',bitrate:'192'}
+const format=()=>choice[choice.kind]
+const bareName=()=>$('output').value.trim().replace(/\.(mp4|mov|webm|mp3|wav|m4a)$/i,'')
+function showChoice() {
+  const audio=choice.kind==='audio'
+  for(const button of document.querySelectorAll('[data-choice]')){
+    const chosen=choice[button.dataset.choice]===button.value
+    button.setAttribute('aria-pressed',chosen)
+    if(chosen && button.dataset.choice===choice.kind)$('outputFormat').textContent=button.textContent
+  }
+  $('videoFormats').hidden=$('info').hidden=audio
+  $('audioFormats').hidden=!audio
+  $('quality').hidden=!audio||format()==='wav'
+  $('output').value=bareName()+'.'+format()
+  $('status').textContent='匯出'
+  $('description').textContent=audio?time(duration)+' · 只輸出聲音，不受裁切畫面影響':
+    size(draft||state.crop)+' · '+time(duration)+' · 匯出時間軸上所有保留片段'
+}
+for(const button of document.querySelectorAll('[data-choice]'))
+  button.onclick=()=>{choice[button.dataset.choice]=button.value;showChoice()}
 $('export').onclick=()=>{
   video.pause()
-  $('status').textContent='匯出影片'
-  $('output').value=file.name.replace(/\.[^.]*$/,'')+'-剪輯.mp4'
-  $('description').textContent=size(draft||state.crop)+' · '+time(duration)+' · 匯出時間軸上所有保留片段'
+  $('output').value=file.name.replace(/\.[^.]*$/,'')+'-剪輯'
+  showChoice()
   $('progress').hidden=true
   $('options').hidden=$('render').hidden=false
   saving.showModal()
 }
 saving.onclose=()=>controller?.abort()
 $('render').onclick=async()=>{
-  const name=($('output').value.trim().replace(/[\\/:*?"<>|]/g,'_').replace(/\.mp4$/i,'')||'FrameCut')+'.mp4'
+  const name=(bareName().replace(/[\\/:*?"<>|]/g,'_')||'FrameCut')+'.'+format()
   const job=new AbortController()
+  let reason
   controller=job
   $('render').hidden=$('options').hidden=true
   $('progress').hidden=false
@@ -607,7 +627,7 @@ $('render').onclick=async()=>{
   $('status').textContent='正在匯出…'
   $('description').textContent='正在準備本機影片'
   try {
-    const response=await fetch('/export',{method:'POST',headers:{'X-FrameCut':JSON.stringify({ranges:exportRanges(),crop:draft||state.crop})},body:file,signal:job.signal})
+    const response=await fetch('/export',{method:'POST',headers:{'X-FrameCut':JSON.stringify({ranges:exportRanges(),crop:draft||state.crop,format:format(),bitrate:Number(choice.bitrate)})},body:file,signal:job.signal})
     if(!response.ok) throw Error()
     let buffer='',result
     const reader=response.body.pipeThrough(new TextDecoderStream()).getReader()
@@ -619,11 +639,11 @@ $('render').onclick=async()=>{
       buffer=lines.pop()
       for(const line of lines){
         const message=JSON.parse(line)
-        if(message.error)throw Error(message.error)
+        if(message.error){reason=message.error;throw Error()}
         if(message.url)result=message.url
         if(message.progress!=null){
           $('progress').value=message.progress
-          $('description').textContent='正在編碼影片 · '+message.progress+'%'
+          $('description').textContent='正在編碼'+(choice.kind==='audio'?'聲音':'影片')+' · '+message.progress+'%'
         }
       }
     }
@@ -632,10 +652,10 @@ $('render').onclick=async()=>{
     link.href=result;link.download=name;link.click()
     saving.close()
     notify('已開始下載 '+name)
-  } catch(err){
+  } catch {
     if(job.signal.aborted)return
     $('status').textContent='匯出失敗'
-    $('description').textContent=err.message.startsWith('匯出失敗')?err.message:'請確認本機服務正在執行，然後重試。'
+    $('description').textContent=reason||'請確認本機服務正在執行，然後重試。'
     $('render').hidden=$('options').hidden=false
     $('progress').hidden=true
   }
