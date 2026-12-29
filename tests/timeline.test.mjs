@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {clipAt,cut,finish,lengthOf,moveClip,muteRange,renderClips,splitAt} from '../app/web/timeline.js'
+import {clipAt,cut,finish,lengthOf,moveClip,muteRange,nextJump,renderClips,splitAt} from '../app/web/timeline.js'
 
 const original=[{at:0,from:0,to:10}]
 
@@ -37,4 +37,15 @@ test('dragging moves only one track, preserving source times and preventing over
   assert.deepEqual(renderClips(clips),[[1.25,0,10]])
   assert.deepEqual(renderClips(moveClip(audio,audio[1],0).clips),[[0,4,10],[6,0,4]])
   assert.deepEqual(renderClips(audio),[[0,0,10]])
+})
+
+test('only a cut, gap or muted clip needs the second player',()=>{
+  assert.equal(nextJump(splitAt(original,3),0),undefined)
+  const linked=cut(original,2,4,false,true)
+  assert.equal(nextJump(linked,1),linked[1])
+  assert.equal(nextJump(linked,2),undefined)
+  const gap=cut(original,2,4,false,false)
+  assert.equal(nextJump(gap,3),gap[1])
+  const muted=muteRange(original,2,5,true)
+  assert.equal(nextJump(muted,1),muted[2])
 })

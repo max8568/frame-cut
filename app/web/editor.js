@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id)
 const workspace=document.querySelector('main')
 workspace.inert=true
-const {tracks,finish,lengthOf,clipAt,cut,splitAt,muteRange,moveClip,renderClips} =
+const {tracks,finish,lengthOf,clipAt,nextJump,cut,splitAt,muteRange,moveClip,renderClips} =
   await import('./timeline.js').catch(error=>{
     $('loading').textContent='時間軸載入失敗。請先執行 close.cmd，再執行 start.cmd 重新啟動 FrameCut。'
     $('upload').disabled=true
@@ -114,22 +114,32 @@ function showCursor(follow=false) {
 }
 
 // Independent media clocks allow either track to play across gaps in the other.
-const sound=new Audio()
-video.muted=true
+// Each track has two players. The second one waits at the next jump, so a cut needs no seek.
+const videoSpare=$('videoSpare'), sound=new Audio(), soundSpare=new Audio()
+const allPlayers=[video,videoSpare,sound,soundSpare]
+const players={video:[video,videoSpare],audio:[sound,soundSpare]}, waiting={}
+video.muted=videoSpare.muted=true
 let playing=false, frame, lastTick
 function syncMedia(force=false) {
   const t=cursor===duration?duration-.001:cursor
   for(const k of tracks){
-    const el=k==='video'?video:sound
     const c=clipAt(state[k],t)
-    if(k==='video') video.style.visibility=c?'visible':'hidden'
-    if(!c || c.muted){
-      el.pause()
-      // Wait at the next clip so that playback leaves the gap without a slow seek.
-      const next=state[k].find(c=>!c.muted && c.at>t)
-      if(next && !el.seeking && Math.abs(el.currentTime-next.from)>.01)el.currentTime=next.from
-      continue
+    if(c && c===waiting[k]){
+      players[k].reverse()
+      waiting[k]=null
     }
+    const [el,spare]=players[k]
+    spare.pause()
+    if(k==='video'){
+      el.style.visibility=c?'visible':'hidden'
+      spare.style.visibility='hidden'
+    }
+    const next=nextJump(state[k],t)
+    if(next!==waiting[k]){
+      waiting[k]=next
+      if(next)spare.currentTime=next.from
+    }
+    if(!c || c.muted){el.pause();continue}
     const source=c.from+(t-c.at)
     // The sound falls behind while it seeks. A tight limit would make it seek forever.
     const limit=k==='audio'?.25:.08
@@ -149,8 +159,7 @@ function seek(t, follow=true) {
 function pause() {
   playing=false
   cancelAnimationFrame(frame)
-  video.pause()
-  sound.pause()
+  for(const el of allPlayers)el.pause()
   icon($('play'),'play','播放 (空白鍵)')
 }
 function loop() {
@@ -160,7 +169,7 @@ function loop() {
   // The wall clock takes over when the playhead is in a gap on both tracks.
   const picture=clipAt(state.video,cursor), audio=clipAt(state.audio,cursor)
   const clip=picture || (audio?.muted?null:audio)
-  const clock=picture?video:sound
+  const clock=players[picture?'video':'audio'][0]
   if(clip && !clock.ended){
     if(!clock.seeking)cursor=clamp(clip.at+(clock.currentTime-clip.from),cursor,duration)
   }else cursor=Math.min(duration,cursor+(now-lastTick)*video.playbackRate/1000)
@@ -181,16 +190,21 @@ function toggle() {
   frame=requestAnimationFrame(loop)
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden && playing)pause()})
-$('play').onclick=video.onclick=toggle
+$('play').onclick=video.onclick=videoSpare.onclick=toggle
 $('back').onclick=()=>seek(cursor-5)
 $('next').onclick=()=>seek(cursor+5)
-$('speed').onchange=e=>sound.playbackRate=video.playbackRate=parseFloat(e.target.value)
+function setSpeed() {
+  for(const el of allPlayers)el.playbackRate=parseFloat($('speed').value)
+}
+$('speed').onchange=setSpeed
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('preview').requestFullscreen()
 function fill(el) {
   el.style.setProperty('--fill',percent((el.value-el.min)/(el.max-el.min || 100)))
 }
 sound.volume=.8
 function volume() {
+  soundSpare.muted=sound.muted
+  soundSpare.volume=sound.volume
   const silent=sound.muted||!sound.volume
   icon($('mute'),silent?'muted':'sound',silent?'取消預覽靜音':'預覽靜音')
   $('volume').value=silent?0:sound.volume*100
@@ -356,7 +370,7 @@ function layout() {
   const width=Math.min(stage.clientWidth,stage.clientHeight*aspect)
   area.style.width=width+'px'
   area.style.height=width/aspect+'px'
-  Object.assign(video.style,{width:percent(1/w),height:percent(1/h),left:percent(-x/w),top:percent(-y/h)})
+  for(const el of [video,videoSpare])Object.assign(el.style,{width:percent(1/w),height:percent(1/h),left:percent(-x/w),top:percent(-y/h)})
   if (!draft) return
   Object.assign($('box').style,{left:percent(draft[0]),top:percent(draft[1]),width:percent(draft[2]),height:percent(draft[3])})
   $('dimensions').textContent=size(draft)
@@ -644,16 +658,19 @@ async function loadFile(next,sample=false) {
         stream.getTracks().forEach(t=>t.stop())
       }
     }catch{ /* Track inspection is optional for local preview. */ }
-    sound.removeAttribute('src')
-    if(hasAudio)sound.src=url
-    sound.load()
+    for(const el of [sound,soundSpare]){
+      el.removeAttribute('src')
+      if(hasAudio)el.src=url
+      el.load()
+    }
+    videoSpare.src=url
     mode='both'
     $('audioLabel').disabled=$('mute').disabled=$('volume').disabled=!hasAudio
     $('audioLane').classList.toggle('empty',!hasAudio)
     await new Promise((resolve,reject)=>{
       video.onloadedmetadata=resolve;video.onerror=reject;video.src=url
     })
-    sound.playbackRate=video.playbackRate=parseFloat($('speed').value)
+    setSpeed()
     await showSourceInfo()
     zoom(1)
     const clip={at:0,from:0,to:sourceDuration}

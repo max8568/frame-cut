@@ -8,6 +8,15 @@ export function clipAt(clips,time) {
   return clips.find(c=>c.at<=time+epsilon && finish(c)>time+epsilon)
 }
 
+// The next clip that playback cannot reach by simply playing on from the clip before it.
+export function nextJump(clips,time) {
+  return clips.find((c,i)=>{
+    const last=clips[i-1]
+    return c.at>time+epsilon && !c.muted && !(last && !last.muted &&
+      Math.abs(finish(last)-c.at)<epsilon && Math.abs(last.to-c.from)<epsilon)
+  })
+}
+
 // Keep intersections, including their original spacing, and optionally shift them.
 export function portion(clips,start,end,shift=0) {
   const result=[]
