@@ -1,8 +1,16 @@
 const $ = id => document.getElementById(id)
 const workspace=document.querySelector('main')
 workspace.inert=true
+const {tracks,finish,lengthOf,clipAt,cut,splitAt,muteRange,moveClip,renderClips} =
+  await import('./timeline.js').catch(error=>{
+    $('loading').textContent='時間軸載入失敗。請先執行 close.cmd，再執行 start.cmd 重新啟動 FrameCut。'
+    $('upload').disabled=true
+    throw error
+  })
 const video = $('video'), track = $('track'), scrollArea = $('scroll')
 const icons = {
+  link:'M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2',
+  move:'M2 12h20M7 7l-5 5 5 5M17 7l5 5-5 5',
   undo:'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
   redo:'M15 5l6 6-6 6m6-6H10a6 6 0 0 0-6 6v2',
   upload:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',
@@ -56,37 +64,45 @@ function notify(msg) {
 }
 const whole = [0,0,1,1]
 let frameCount=48
-let file, url, state, cursor=0, start=0, end=0, duration=0, index=0
-let undo=[], redo=[], thumbnails=[], peaks, sourceDuration, sourceRatio
+let file, url, state, cursor=0, start=0, end=0, duration=0
+let undo=[], redo=[], thumbnails=[], peaks, sourceDuration, sourceRatio, hasAudio
 let draft, ratio=0, loading=false, generation=0, controller
-// Edit coordinates refer to the joined timeline. Ranges always refer to the original file.
-function locate(t) {
-  for (const [i,[a,b]] of state.ranges.entries()) {
-    if (t < b-a-1e-8 || i===state.ranges.length-1) return [i,Math.min(b,a+t)]
-    t -= b-a
-  }
-}
-function slice(from,to) {
-  const result=[]
-  for (const [a,b] of state.ranges) {
-    if (to<=0) break
-    if (from < b-a) {
-      const low=from<=0?a:a+from, high=to>=b-a?b:a+to
-      if (high-low>1e-7) result.push([low,high])
-    }
-    from-=b-a
-    to-=b-a
-  }
-  return result
+let mode='both'
+const selectedTracks=()=>mode==='both'?tracks:[mode]
+function selectedClip() {
+  if(mode==='both')return
+  return state[mode].find(c=>Math.abs(c.at-start)<1e-6 && Math.abs(finish(c)-end)<1e-6)
 }
 function select(a,b) {
   start=a; end=b
   $('start').value=time(a)
   $('end').value=time(b)
   $('length').textContent=time(b-a)
-  $('selection').style.left=percent(a/duration)
-  $('selection').style.width=percent((b-a)/duration)
+  track.style.setProperty('--start',percent(a/duration))
+  track.style.setProperty('--length',percent((b-a)/duration))
+  track.classList.toggle('movable',!!selectedClip() && !draft)
+  const selectedAudio=state.audio.filter(c=>c.at<b-1e-7 && finish(c)>a+1e-7)
+  const unmute=selectedAudio.length && selectedAudio.every(c=>c.muted)
+  const button=$('silence')
+  button.disabled=!!draft || !selectedAudio.length
+  button.textContent=unmute?'取消靜音':'靜音'
+  icon(button,unmute?'sound':'muted','將選取範圍的音軌'+button.textContent)
 }
+function setMode(next) {
+  mode=next
+  for(const k of ['both',...tracks]) $(k+'Label').setAttribute('aria-pressed',k===mode)
+  for(const k of tracks) $(k+'Lane').querySelector('.selection').hidden=!selectedTracks().includes(k)
+  const linked=mode==='both'
+  $('selectionTitle').textContent=linked?'連動剪輯':mode==='audio'?'剪輯音軌':'剪輯影像'
+  $('editHint').textContent=!hasAudio?'這支影片沒有音軌。':linked?
+    '點左側的「影像」或「音軌」可單獨剪輯。靜音只影響選取範圍。':
+    '點選片段，拖曳中央雙箭頭移動。單軌刪除會留下空位，另一軌保持不動。'
+  const counts=selectedTracks().map(k=>state[k].length)
+  $('clipCount').hidden=counts.every(n=>n<=1)
+  $('clipCount').textContent=linked && counts[0]!==counts[1]?'影像 '+counts[0]+' · 音軌 '+counts[1]:counts[0]+' 段'
+  select(start,end)
+}
+for(const k of ['both',...tracks]) $(k+'Label').onclick=()=>setMode(k)
 function showCursor(follow=false) {
   $('head').style.left=percent(cursor/duration)
   $('now').textContent=time(cursor)
@@ -96,122 +112,163 @@ function showCursor(follow=false) {
       scrollArea.scrollLeft=x-scrollArea.clientWidth*.2
   }
 }
-function seek(t, follow=true) {
-  cursor=clamp(t,0,duration)
-  const [i,source]=locate(cursor)
-  index=i
-  video.currentTime=cursor===duration?Math.max(state.ranges[i][0],source-.001):source
-  showCursor(follow)
-}
-let frame
-function tick() {
-  if (video.seeking || video.paused && !video.ended) return
-  // Play adjacent clips continuously. Only seek over deleted material.
-  while (index+1<state.ranges.length && video.currentTime>=state.ranges[index][1] &&
-         state.ranges[index][1]===state.ranges[index+1][0]) index++
-  const [a,b]=state.ranges[index]
-  const before=state.ranges.slice(0,index).reduce((sum,[x,y])=>sum+y-x,0)
-  if (video.currentTime>=b || video.ended) {
-    if (index+1===state.ranges.length) { video.pause(); seek(duration); return }
-    seek(before+b-a)
-  } else {
-    cursor=before+clamp(video.currentTime-a,0,b-a)
-    showCursor(true)
+
+// Independent media clocks allow either track to play across gaps in the other.
+const sound=new Audio()
+video.muted=true
+let playing=false, frame, lastTick
+function syncMedia(force=false) {
+  const t=cursor===duration?duration-.001:cursor
+  for(const k of tracks){
+    const el=k==='video'?video:sound
+    const c=clipAt(state[k],t)
+    if(k==='video') video.style.visibility=c?'visible':'hidden'
+    if(!c || c.muted){el.pause();continue}
+    const source=c.from+(t-c.at)
+    if(force || (!el.seeking && Math.abs(el.currentTime-source)>.08))el.currentTime=source
+    if(playing && el.paused && !el.ended) {
+      el.play().catch(err=>{
+        if(playing && err.name!=='AbortError'){pause();notify('無法播放，請確認影片格式。')}
+      })
+    }
   }
 }
-function loop() {
-  tick()
-  if (!video.paused) frame=requestAnimationFrame(loop)
+function seek(t, follow=true) {
+  cursor=clamp(t,0,duration)
+  syncMedia(true)
+  showCursor(follow)
 }
-video.onplay=()=>{
-  icon($('play'),'pause','暫停 (空白鍵)')
+function pause() {
+  playing=false
   cancelAnimationFrame(frame)
-  loop()
-}
-video.onpause=()=>{
-  cancelAnimationFrame(frame)
+  video.pause()
+  sound.pause()
   icon($('play'),'play','播放 (空白鍵)')
 }
-video.onended=()=>seek(duration)
+function loop() {
+  if(!playing)return
+  const now=performance.now()
+  // Follow decoded frames instead of repeatedly seeking during a slow decode.
+  // The wall clock takes over when the playhead is in a gap on both tracks.
+  const picture=clipAt(state.video,cursor), audio=clipAt(state.audio,cursor)
+  const clip=picture || (audio?.muted?null:audio)
+  const clock=picture?video:sound
+  if(clip && !clock.ended){
+    if(!clock.seeking)cursor=clamp(clip.at+(clock.currentTime-clip.from),cursor,duration)
+  }else cursor=Math.min(duration,cursor+(now-lastTick)*video.playbackRate/1000)
+  lastTick=now
+  if(cursor>=duration){pause();seek(duration);return}
+  syncMedia()
+  showCursor(true)
+  frame=requestAnimationFrame(loop)
+}
 function toggle() {
   if (!state || loading) return
-  if (!video.paused) return video.pause()
+  if (playing) return pause()
   if (cursor>=duration-.001) seek(0)
-  video.play().catch(()=>notify('無法播放，請確認影片格式。'))
+  playing=true
+  icon($('play'),'pause','暫停 (空白鍵)')
+  lastTick=performance.now()
+  syncMedia()
+  frame=requestAnimationFrame(loop)
 }
+document.addEventListener('visibilitychange',()=>{if(document.hidden && playing)pause()})
 $('play').onclick=video.onclick=toggle
 $('back').onclick=()=>seek(cursor-5)
 $('next').onclick=()=>seek(cursor+5)
-$('speed').onchange=e=>video.playbackRate=parseFloat(e.target.value)
+$('speed').onchange=e=>sound.playbackRate=video.playbackRate=parseFloat(e.target.value)
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('preview').requestFullscreen()
 function fill(el) {
   el.style.setProperty('--fill',percent((el.value-el.min)/(el.max-el.min || 100)))
 }
-video.volume=.8
+sound.volume=.8
 function volume() {
-  const silent=video.muted||!video.volume
-  icon($('mute'),silent?'muted':'sound',silent?'解除靜音':'靜音')
-  $('volume').value=silent?0:video.volume*100
+  const silent=sound.muted||!sound.volume
+  icon($('mute'),silent?'muted':'sound',silent?'取消預覽靜音':'預覽靜音')
+  $('volume').value=silent?0:sound.volume*100
   fill($('volume'))
 }
-$('volume').oninput=e=>{video.muted=false;video.volume=e.target.value/100;volume()}
-$('mute').onclick=()=>{video.muted=!video.muted;if(!video.volume){video.volume=.8;video.muted=false}volume()}
+$('volume').oninput=e=>{sound.muted=false;sound.volume=e.target.value/100;volume()}
+$('mute').onclick=()=>{sound.muted=!sound.muted;if(!sound.volume){sound.volume=.8;sound.muted=false}volume()}
 volume()
 
 function restore(snapshot,position=0) {
-  video.pause()
+  pause()
   state=snapshot
-  duration=state.ranges.reduce((s,[a,b])=>s+b-a,0)
+  duration=lengthOf(state)
   $('total').textContent=time(duration)
-  $('clipCount').hidden=state.ranges.length===1
-  $('clipCount').textContent=state.ranges.length+' 段'
   $('undo').disabled=!undo.length
   $('redo').disabled=!redo.length
   $('outputTime').textContent=time(duration)
-  select(0,duration)
+  start=0;end=duration
   setCropMode(false)
+  setMode(mode)
   draw()
   seek(position)
 }
 function commit(next,position) {
+  if(!lengthOf(next))return notify('請至少保留一段影像或聲音。')
+  for(const k of tracks){
+    if(next[k].length>500)return notify('每軌最多可保留 500 段。')
+    if(next[k].some(c=>c.to-c.from<.09999))return notify('每個片段至少需要 0.1 秒，請調整選取範圍。')
+  }
   undo.push(state)
   redo=[]
   restore(next,position)
+  return true
 }
 $('undo').onclick=()=>{if(undo.length){redo.push(state);restore(undo.pop())}}
 $('redo').onclick=()=>{if(redo.length){undo.push(state);restore(redo.pop())}}
-function selectClip(i) {
-  const from=state.ranges.slice(0,i).reduce((sum,[a,b])=>sum+(b-a),0)
-  const [a,b]=state.ranges[i]
-  select(from,i===state.ranges.length-1?duration:from+(b-a))
+function selectClip(k,t) {
+  const clip=clipAt(state[k],t===duration?t-.001:t)
+  if(!clip)return
+  let a=clip.at,b=finish(clip)
+  if(mode==='both'){
+    // A linked selection stops at cuts on either track.
+    for(const other of state[k==='audio'?'video':'audio']){
+      for(const edge of [other.at,finish(other)]){
+        if(edge<=t+1e-7 && edge<duration-1e-7)a=Math.max(a,edge)
+        else b=Math.min(b,edge)
+      }
+    }
+  }
+  select(a,b)
 }
 function split() {
   if (!state || loading || draft) return
-  video.pause()
-  const point=snap(cursor)
-  const [i,source]=locate(point)
-  const [a,b]=state.ranges[i]
-  if (source-a<.09999 || b-source<.09999)
-    return notify('請移動播放位置，讓切點兩側各保留至少 0.1 秒。')
-  if (state.ranges.length>=500) return notify('時間軸最多可保留 500 段。')
-  const ranges=state.ranges.slice()
-  ranges.splice(i,1,[a,source],[source,b])
-  commit({...state,ranges},point)
-  selectClip(i+1)
+  pause()
+  const point=snap(cursor), next={...state}
+  let hit
+  for(const k of selectedTracks()){
+    const c=clipAt(state[k],point)
+    if(!c || point-c.at<1e-7)continue
+    next[k]=splitAt(state[k],point)
+    hit=k
+  }
+  if(!hit)return notify('請把播放位置移到片段內再分割。')
+  if(commit(next,point))selectClip(hit,point)
 }
 $('split').onclick=split
-
 function edit(keep) {
-  if (!state) return
-  if (start===0 && end===duration) return notify('請先拖曳時間軸，選取部分片段。')
-  const ranges=keep?slice(start,end):[...slice(0,start),...slice(end,duration)]
-  if (ranges.length>500) return notify('時間軸最多可保留 500 段。')
-  if (!ranges.length || ranges.some(([a,b])=>b-a<.09999)) return notify('每段保留的影片至少需要 0.1 秒。')
-  commit({...state,ranges},keep?0:start)
+  if (!state || draft) return
+  if (start===0 && end===duration && (keep || mode==='both')) return notify('請先拖曳時間軸，選取部分片段。')
+  const next={...state}
+  for(const k of selectedTracks())next[k]=cut(state[k],start,end,keep,mode==='both')
+  commit(next,keep && mode==='both'?0:start)
 }
 $('keep').onclick=()=>edit(true)
 $('remove').onclick=()=>edit(false)
+$('silence').onclick=()=>{
+  const a=start,b=end
+  const mute=state.audio.some(c=>!c.muted && c.at<b-1e-7 && finish(c)>a+1e-7)
+  if(commit({...state,audio:muteRange(state.audio,a,b,mute)},a))select(a,b)
+}
 $('all').onclick=()=>select(0,duration)
+function moveSelected(clip,at) {
+  const {clips,moved}=moveClip(state[mode],clip,Math.max(0,at))
+  if(Math.abs(moved.at-clip.at)<1e-7)return
+  if(commit({...state,[mode]:clips},moved.at))select(moved.at,finish(moved))
+}
 // Match pointer edits to the displayed centisecond, preserving the exact last frame.
 function snap(t) {
   if (t>=duration-.005) return duration
@@ -238,7 +295,7 @@ for (const first of [true,false]) {
       return notify('請輸入秒數或分:秒，例如 01:23.50')
     }
     const t=value.split(':').reduce((s,n)=>s*60+Number(n),0)
-    if(mark(first,t)){video.pause();seek(first?start:end)}
+    if(mark(first,t)){pause();seek(first?start:end)}
   }
 }
 
@@ -299,12 +356,13 @@ function layout() {
 }
 new ResizeObserver(layout).observe($('stage'))
 function setCropMode(on) {
-  if(on)video.pause()
+  if(on)pause()
   draft=on?[...state.crop]:null
   ratio=0
   $('box').hidden=$('cropPanel').hidden=!on
   $('timePanel').hidden=on
   for(const id of ['split','keep','remove']) $(id).disabled=on
+  if(state)select(start,end)
   $('cropTab').setAttribute('aria-pressed',on)
   $('timeTab').setAttribute('aria-pressed',!on)
   layout()
@@ -366,42 +424,63 @@ function draw() {
     ticks+='<i style="left:'+x+'" class="'+(n%5?'':'major')+'"></i>'
   }
   $('ruler').innerHTML=ticks+'<span style="left:100%">'+time(duration,step<1)+'</span>'
+  for(const k of tracks){
+    const nodes=state[k].map(c=>{
+      const block=document.createElement('b')
+      block.style.left=percent(c.at/duration)
+      block.style.width=percent((c.to-c.from)/duration)
+      if(c.muted){
+        block.className='silent'
+        icon(block,'muted')
+      }
+      return block
+    })
+    $(k+'Lane').querySelector('.cuts').replaceChildren(...nodes)
+  }
   drawFrames()
   drawWave()
 }
 function drawFrames() {
-  if(!state)return
-  const count=thumbnails.length?Math.ceil(track.offsetWidth/100):0
+  if(!state || !thumbnails.length)return
   const nodes=[]
-  for(let i=0;i<count;i++){
-    const t=locate(duration*(i+.5)/count)[1]
-    const img=new Image()
-    img.src=thumbnails[Math.min(thumbnails.length-1,Math.floor(t/sourceDuration*frameCount))]
-    img.alt=''
-    nodes.push(img)
-  }
-  let t=0
-  for(const [a,b] of state.ranges.slice(0,-1)){
-    t+=b-a
-    const line=document.createElement('b')
-    line.style.left=percent(t/duration)
-    nodes.push(line)
+  for(const c of state.video){
+    const strip=document.createElement('div')
+    strip.style.left=percent(c.at/duration)
+    const fraction=(c.to-c.from)/duration
+    strip.style.width=percent(fraction)
+    const count=Math.ceil(track.offsetWidth*fraction/100)
+    for(let i=0;i<count;i++){
+      const t=c.from+(c.to-c.from)*(i+.5)/count
+      const img=new Image()
+      img.src=thumbnails[Math.min(thumbnails.length-1,Math.floor(t/sourceDuration*frameCount))]
+      img.alt=''
+      strip.append(img)
+    }
+    nodes.push(strip)
   }
   $('frames').replaceChildren(...nodes)
 }
 function drawWave() {
+  if(!state)return
   const canvas=$('wave'),ctx=canvas.getContext('2d')
-  const width=track.offsetWidth
-  canvas.width=width*2;canvas.height=76
+  const width=track.offsetWidth,height=canvas.clientHeight
+  canvas.width=width*2;canvas.height=height*2
   ctx.scale(2,2)
-  ctx.fillStyle=getComputedStyle(canvas).getPropertyValue('--accent')
-  ctx.globalAlpha=.67
-  if(!peaks){ctx.fillRect(0,19,width,.6);return}
-  for(let x=1;x<width;x+=3){
-    const point=Math.floor(locate(duration*x/width)[1]/sourceDuration*peaks.length)
-    const amplitude=peaks[point]||0
-    const h=Math.max(1,32*amplitude)
-    ctx.fillRect(x,19-h/2,1.8,h)
+  const style=getComputedStyle(canvas)
+  for(const c of state.audio){
+    const left=width*c.at/duration, right=width*finish(c)/duration
+    ctx.fillStyle=style.getPropertyValue('--sel')
+    ctx.fillRect(left,0,right-left,height)
+    if(!peaks || c.muted)continue
+    ctx.fillStyle=style.getPropertyValue('--accent')
+    ctx.globalAlpha=.67
+    for(let x=left+1;x<right-1;x+=3){
+      const t=c.from+(x-left)/width*duration
+      const amplitude=peaks[Math.floor(t*peaks.length/audioDuration)]||0
+      const h=Math.max(1,(height-6)*amplitude)
+      ctx.fillRect(x,(height-h)/2,1.8,h)
+    }
+    ctx.globalAlpha=1
   }
 }
 new ResizeObserver(draw).observe(track)
@@ -418,28 +497,45 @@ $('less').onclick=()=>zoom(+$('scale').value-.5)
 $('fit').onclick=()=>zoom(1)
 track.onpointerdown=e=>{
   if(!state||e.button!==0)return
-  video.pause()
-  const pos=ev=>snap((ev.clientX-track.getBoundingClientRect().left)/track.getBoundingClientRect().width*duration)
-  const anchor=pos(e),initialX=e.clientX
-  const handle=e.target.id
-  const offset=(handle==='inHandle'?start:end)-(e.clientX-track.getBoundingClientRect().left)/track.offsetWidth*duration
+  pause()
+  const lane=e.target.closest('.lane'), kind=lane?.dataset.kind
+  if(kind && mode!=='both' && kind!==mode && !draft)setMode(kind)
+  const raw=ev=>(ev.clientX-track.getBoundingClientRect().left)/track.getBoundingClientRect().width*duration
+  const anchor=snap(raw(e)),handle=e.target.dataset.handle
+  const offset=(handle==='in'?start:end)-raw(e)
   let moved=false
-  const onStrip=e.target.closest('#strip')
-  if(!['inHandle','outHandle'].includes(handle))seek(anchor,false)
+  if(e.target.closest('.move')){
+    const clip=selectedClip()
+    if(!clip || draft)return
+    let at=clip.at
+    const selection=lane.querySelector('.selection')
+    drag(track,e,ev=>{
+      at=Math.max(0,Math.round((clip.at+raw(ev)-raw(e))*100)/100)
+      const target=moveClip(state[mode],clip,at).moved.at
+      selection.style.left=percent(target/duration)
+      selection.dataset.time=time(target)
+      moved=true
+    },()=>{
+      selection.style.left=''
+      delete selection.dataset.time
+      if(moved && selectedClip()===clip)moveSelected(clip,at)
+    })
+    return
+  }
+  if(!handle)seek(anchor,false)
   drag(track,e,ev=>{
-    if(!moved && Math.abs(ev.clientX-initialX)<3)return
+    if(!moved && Math.abs(ev.clientX-e.clientX)<3)return
     moved=true
-    const raw=(ev.clientX-track.getBoundingClientRect().left)/track.offsetWidth*duration
-    const t=pos(ev)
-    if(handle==='inHandle'){select(clamp(snap(raw+offset),0,end-.1),end);seek(start,false)}
-    else if(handle==='outHandle'){select(start,clamp(snap(raw+offset),start+.1,duration));seek(end,false)}
+    const t=snap(raw(ev))
+    if(handle==='in'){select(clamp(snap(raw(ev)+offset),0,end-.1),end);seek(start,false)}
+    else if(handle==='out'){select(start,clamp(snap(raw(ev)+offset),start+.1,duration));seek(end,false)}
     else {
-      if(onStrip && Math.abs(t-anchor)>=.1)
+      if(lane && Math.abs(t-anchor)>=.1)
         select(Math.min(t,anchor),Math.max(t,anchor))
       seek(t,false)
     }
   },()=>{
-    if(!moved && onStrip && !draft && state.ranges.length>1) selectClip(locate(anchor)[0])
+    if(!moved && kind && !handle && !draft)selectClip(kind,anchor)
   })
 }
 // Decode a bounded set of thumbnails, independently of the playback element.
@@ -479,14 +575,19 @@ async function sampleFrames(id,sample) {
   } catch { /* Scrubbing is still available without thumbnails. */ }
   finally {probe.removeAttribute('src');probe.load()}
 }
+let audioDuration
 async function sampleAudio(id) {
+  const status=$('waveStatus')
+  if(!hasAudio){status.textContent='無音軌';return}
   // Avoid decoding large files into uncompressed PCM in browser memory.
-  if(file.size>100*1024*1024 || sourceDuration>600)return
+  if(file.size>100*1024*1024 || sourceDuration>600){status.textContent='已略過波形預覽';return}
+  status.textContent='正在讀取波形…'
   try{
     const context=new OfflineAudioContext(1,1,11025)
     const audio=await context.decodeAudioData(await file.arrayBuffer())
     if(id!==generation)return
     const samples=audio.getChannelData(0)
+    audioDuration=audio.duration
     const bins=new Float32Array(Math.min(12000,samples.length))
     let max=0
     for(let i=0;i<samples.length;i++){
@@ -495,14 +596,15 @@ async function sampleAudio(id) {
       max=Math.max(max,bins[j])
     }
     peaks=bins.map(v=>Math.sqrt(v/(max||1)))
+    status.textContent=''
     drawWave()
-  } catch { /* Silent or unsupported audio. */ }
+  } catch { if(id===generation)status.textContent='無法預覽波形' }
 }
 
 async function loadFile(next,sample=false) {
   if(!next || loading || $('saving').open)return
   loading=true
-  video.pause()
+  pause()
   const nextUrl=URL.createObjectURL(next)
   const probe=document.createElement('video')
   $('loading').hidden=false
@@ -526,13 +628,28 @@ async function loadFile(next,sample=false) {
     $('sample').hidden=!sample
     sourceDuration=probe.duration
     sourceRatio=probe.videoWidth/probe.videoHeight
+    hasAudio=true
+    try{
+      if(probe.captureStream){
+        const stream=probe.captureStream()
+        hasAudio=stream.getAudioTracks().length>0
+        stream.getTracks().forEach(t=>t.stop())
+      }
+    }catch{ /* Track inspection is optional for local preview. */ }
+    sound.removeAttribute('src')
+    if(hasAudio)sound.src=url
+    sound.load()
+    mode='both'
+    $('audioLabel').disabled=$('mute').disabled=$('volume').disabled=!hasAudio
+    $('audioLane').classList.toggle('empty',!hasAudio)
     await new Promise((resolve,reject)=>{
       video.onloadedmetadata=resolve;video.onerror=reject;video.src=url
     })
-    video.playbackRate=parseFloat($('speed').value)
+    sound.playbackRate=video.playbackRate=parseFloat($('speed').value)
     await showSourceInfo()
     zoom(1)
-    restore({ranges:[[0,sourceDuration]],crop:whole},sample?4.25:0)
+    const clip={at:0,from:0,to:sourceDuration}
+    restore({video:[clip],audio:hasAudio?[{...clip}]:[],crop:whole},sample?4.25:0)
     $('export').disabled=false
     frameCount=sample?48:Math.min(32,Math.max(14,Math.ceil(sourceDuration/5)))
     sampleFrames(generation,sample)
@@ -565,7 +682,13 @@ window.onkeydown=e=>{
   }
   if(key===' '){e.preventDefault();toggle()}
   if(key==='arrowleft'||key==='arrowright'){
-    e.preventDefault();video.pause();seek(cursor+(key==='arrowleft'?-.1:.1))
+    e.preventDefault();pause()
+    const delta=key==='arrowleft'?-.1:.1
+    if(e.altKey && !draft){
+      const clip=selectedClip()
+      if(clip)moveSelected(clip,clip.at+delta)
+      else notify('請先點選左側軌道名稱，再選取一個完整片段。')
+    }else seek(cursor+delta)
   }
   if(key==='escape') draft?setCropMode(false):select(0,duration)
   if(draft)return
@@ -575,15 +698,9 @@ window.onkeydown=e=>{
   if(key==='delete')edit(false)
 }
 
-// An untouched cut must not introduce extra frames or audio padding at export.
-function exportRanges() {
-  const ranges=[]
-  for(const [a,b] of state.ranges) {
-    const previous=ranges.at(-1)
-    if(previous && previous[1]===a) previous[1]=b
-    else ranges.push([a,b])
-  }
-  return ranges
+function exportEdit(){
+  return {video:renderClips(state.video),audio:renderClips(state.audio),duration,
+    crop:draft||state.crop,format:format(),bitrate:Number(choice.bitrate)}
 }
 
 const saving=$('saving')
@@ -608,7 +725,7 @@ function showChoice() {
 for(const button of document.querySelectorAll('[data-choice]'))
   button.onclick=()=>{choice[button.dataset.choice]=button.value;showChoice()}
 $('export').onclick=()=>{
-  video.pause()
+  pause()
   $('output').value=file.name.replace(/\.[^.]*$/,'')+'-剪輯'
   showChoice()
   $('progress').hidden=true
@@ -627,7 +744,7 @@ $('render').onclick=async()=>{
   $('status').textContent='正在匯出…'
   $('description').textContent='正在準備本機影片'
   try {
-    const response=await fetch('/export',{method:'POST',headers:{'X-FrameCut':JSON.stringify({ranges:exportRanges(),crop:draft||state.crop,format:format(),bitrate:Number(choice.bitrate)})},body:file,signal:job.signal})
+    const response=await fetch('/export',{method:'POST',headers:{'X-FrameCut':JSON.stringify(exportEdit())},body:file,signal:job.signal})
     if(!response.ok) throw Error()
     let buffer='',result
     const reader=response.body.pipeThrough(new TextDecoderStream()).getReader()

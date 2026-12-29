@@ -56,12 +56,13 @@
       <button id="cropTab" data-icon="crop" aria-pressed="false">裁切畫面</button>
     </nav>
     <div id="timePanel" class="panel">
-      <div class="row"><h2>選取範圍</h2><button id="all" data-icon="reset">重設</button></div>
+      <div class="row"><h2 id="selectionTitle">選取範圍</h2><button id="all" data-icon="reset">重設</button></div>
       <div class="fields">
         <div><label for="start">開始時間</label><input id="start" value="00:00.00"><button id="markIn" data-icon="left" title="將播放位置設為起點 (I)">設為起點</button></div>
         <div><label for="end">結束時間</label><input id="end" value="00:00.00"><button id="markOut" data-icon="right" title="將播放位置設為終點 (O)">設為終點</button></div>
       </div>
       <div class="row duration"><span data-icon="clock">選取時長</span><strong id="length">00:00.00</strong></div>
+      <p id="editHint"></p>
     </div>
     <div id="cropPanel" class="panel" hidden>
       <div class="row"><h2>畫面比例</h2><button id="resetCrop" data-icon="reset">重設</button></div>
@@ -83,6 +84,7 @@
         <button id="split" class="outline" data-icon="cut" title="在播放位置分割 (B)" aria-keyshortcuts="B">分割</button>
         <button id="keep" class="outline" data-icon="trim" title="只保留選取片段">保留</button>
         <button id="remove" class="outline" data-icon="trash" title="刪除選取片段 (Delete)" aria-keyshortcuts="Delete">刪除</button>
+        <button id="silence" class="outline" data-icon="muted" title="將選取範圍的音軌靜音">靜音</button>
       </div>
       <span id="clipCount" hidden aria-live="polite"></span>
       <div class="videoMeta sourceMeta" aria-label="原始影片資訊">
@@ -103,12 +105,32 @@
         <button id="fit" data-icon="fit" title="符合時間軸寬度"></button>
       </div>
     </div>
-    <div id="scroll">
-      <div id="track">
-        <div id="ruler"></div>
-        <div id="strip"><div id="frames"></div><canvas id="wave"></canvas></div>
-        <div id="selection"><i id="inHandle"></i><i id="outHandle"></i></div>
-        <div id="head"></div>
+    <div class="timelineBody">
+      <div class="trackLabels">
+        <button id="bothLabel" data-icon="link" aria-pressed="true" title="連動剪輯影像與音軌">連動</button>
+        <div class="lanes">
+          <button id="videoLabel" data-icon="film" aria-pressed="false" title="只剪輯影像">影像</button>
+          <button id="audioLabel" data-icon="sound" aria-pressed="false" title="只剪輯音軌">音軌</button>
+        </div>
+      </div>
+      <div id="scroll">
+        <div id="track">
+          <div id="ruler"></div>
+          <div class="lanes">
+            <div class="lane" id="videoLane" data-kind="video" role="group" aria-labelledby="videoLabel">
+              <div id="frames"></div>
+              <div class="cuts"></div>
+              <div class="selection"><i data-handle="in"></i><span class="move" data-icon="move" title="左右拖曳移動影像片段"></span><i data-handle="out"></i></div>
+            </div>
+            <div class="lane" id="audioLane" data-kind="audio" role="group" aria-labelledby="audioLabel">
+              <canvas id="wave"></canvas>
+              <span id="waveStatus" role="status"></span>
+              <div class="cuts"></div>
+              <div class="selection"><i data-handle="in"></i><span class="move" data-icon="move" title="左右拖曳移動聲音片段"></span><i data-handle="out"></i></div>
+            </div>
+          </div>
+          <div id="head"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -126,7 +148,7 @@
 <div id="drop" hidden>放開以上傳影片</div>
 <div id="toast" role="status" hidden></div>
 <dialog id="help"><div class="row"><h2>快捷鍵</h2><button data-icon="close" title="關閉"></button></div>
-  <dl><dt>播放 / 暫停</dt><dd>空白鍵</dd><dt>移動 0.1 秒</dt><dd>← / →</dd><dt>設為起點 / 終點</dt><dd>I / O</dd><dt>分割</dt><dd>B</dd><dt>刪除選取片段</dt><dd>Delete</dd><dt>重設選取範圍</dt><dd>Esc</dd><dt>復原 / 重做</dt><dd>Ctrl Z / Ctrl Shift Z</dd></dl>
+  <dl><dt>播放 / 暫停</dt><dd>空白鍵</dd><dt>移動 0.1 秒</dt><dd>← / →</dd><dt>移動單軌片段 0.1 秒</dt><dd>Alt + ← / →</dd><dt>設為起點 / 終點</dt><dd>I / O</dd><dt>分割</dt><dd>B</dd><dt>刪除選取片段</dt><dd>Delete</dd><dt>重設選取範圍</dt><dd>Esc</dd><dt>復原 / 重做</dt><dd>Ctrl Z / Ctrl Shift Z</dd></dl>
 </dialog>
 <dialog id="saving">
   <div class="row"><h2 id="status">匯出</h2><button data-icon="close" title="關閉"></button></div>

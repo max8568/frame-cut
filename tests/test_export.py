@@ -1,4 +1,5 @@
 import json
+from array import array
 from pathlib import Path
 import subprocess as sp
 import tempfile
@@ -13,7 +14,9 @@ class ExportTest(unittest.TestCase):
     def render(self, source, ranges, crop, **options):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / ("edit." + options.get("format", "mp4"))
-            cmd, expected = export_args(source, dict(ranges=ranges, crop=crop, **options), target)
+            if ranges is not None:
+                options["ranges"] = ranges
+            cmd, expected = export_args(source, dict(crop=crop, **options), target)
             sp.run(cmd, check=True, stdout=sp.DEVNULL)
             info = json.loads(sp.check_output([
                 "ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", target
@@ -94,3 +97,39 @@ class ExportTest(unittest.TestCase):
         for options in (dict(format="exe"), dict(format="../mp4"), dict(format="mp3", bitrate=999)):
             with self.subTest(options), self.assertRaises(ValueError):
                 export_args(ASSETS / "coast.mp4", dict(ranges=[[0, 1]], crop=WHOLE, **options), "unused")
+
+    def test_independent_tracks_and_gaps(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = self.source(folder, "-f", "lavfi", "-i", "sine=d=4", "-c:a", "flac")
+            edit = dict(video=[[0, 2, 2.5], [1, 0, 1]], audio=[[0.25, 1, 1.75], [1.5, 2, 2.5]],
+                        crop=WHOLE, duration=2)
+            target = Path(folder) / "tracks.mp4"
+            cmd, _ = export_args(source, edit, target)
+            sp.run(cmd, check=True, stdout=sp.DEVNULL)
+            frames = sp.check_output(["ffmpeg", "-v", "error", "-i", target, "-vf", "fps=4,scale=1:1",
+                                      "-pix_fmt", "gray", "-f", "rawvideo", "-"])
+            self.assertEqual([v > 10 for v in frames], [True, True, False, False, True, True, True, True])
+            self.check_sound(target, [False, True, True, True, False, False, True, True])
+            target = Path(folder) / "tracks.wav"
+            cmd, _ = export_args(source, dict(edit, format="wav"), target)
+            sp.run(cmd, check=True, stdout=sp.DEVNULL)
+            self.check_sound(target, [False, True, True, True, False, False, True, True])
+
+    def check_sound(self, path, expected):
+        samples = array("h", sp.check_output(["ffmpeg", "-v", "error", "-i", path, "-vn",
+                                              "-ac", "1", "-ar", "8000", "-f", "s16le", "-"]))
+        self.assertAlmostEqual(len(samples)/8000, len(expected)/4, delta=0.045)
+        for i, audible in enumerate(expected):
+            peak = max(map(abs, samples[i*2000+400:i*2000+1600]))
+            self.assertEqual(peak > 100, audible, f"at {i/4} seconds, peak {peak}")
+
+    def test_empty_track(self):
+        for video, audio in [([], [[0, 1, 2]]), ([[0, 1, 2]], [])]:
+            with self.subTest(video=video):
+                streams = self.render(ASSETS / "coast.mp4", None, WHOLE, video=video, audio=audio, duration=1)
+                self.assertEqual(len(streams), 2)
+
+    def test_track_bounds(self):
+        for video in ([[0, 0, 1], [0.5, 2, 3]], [[0, 1, 4]], [[-1, 0, 1]]):
+            with self.subTest(video=video), self.assertRaises(ValueError):
+                export_args(ASSETS / "coast.mp4", dict(video=video, audio=[], duration=2, crop=WHOLE), "unused")

@@ -19,7 +19,7 @@ PORT = int(os.getenv("FRAMECUT_PORT", "8768"))
 HOST = f"127.0.0.1:{PORT}"
 SITE = "http://" + HOST
 STATIC = {"/": WEB / "index.html", "/style.css": WEB / "style.css", "/editor.js": WEB / "editor.js",
-          "/coast.mp4": ASSETS / "coast.mp4", "/strip.jpg": ASSETS / "strip.jpg"}
+          "/timeline.js": WEB / "timeline.js", "/coast.mp4": ASSETS / "coast.mp4", "/strip.jpg": ASSETS / "strip.jpg"}
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mp4": "video/mp4", ".jpg": "image/jpeg",
          ".mov": "video/quicktime", ".webm": "video/webm", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4"}
 H264 = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
@@ -46,6 +46,66 @@ def export_format(edit):
     return name
 
 
+def timeline(edit):
+    if "ranges" in edit:  # Pages opened before separate track editing was available.
+        clips = []
+        duration = previous = 0
+        for start, end in edit["ranges"]:
+            if start < previous:
+                raise ValueError("片段時間無效")
+            clips.append((duration, start, end))
+            duration += end - start
+            previous = end
+        video = audio = clips
+    else:
+        video, audio, duration = edit["video"], edit["audio"], edit["duration"]
+    if not (0 < duration < 1e8):
+        raise ValueError("時間軸長度無效")
+    for clips in (video, audio):
+        if len(clips) > 500:
+            raise ValueError("每軌最多可保留 500 段")
+        edge = 0
+        for at, start, end in clips:
+            if not (0 <= start < end < 1e8 and 0 <= at and edge <= at + 1e-6):
+                raise ValueError("片段時間無效")
+            edge = at + end - start
+        if edge > duration + 1e-6:
+            raise ValueError("片段超過時間軸長度")
+    return video, audio, duration
+
+
+def track_filters(clips, duration, offset, video, stereo):
+    # The next clip's timeline start includes the preceding gap, even at the end.
+    filters, labels = [], []
+    if not clips:
+        if video:
+            return [f"[0:V:0]trim=end_frame=1,setpts=PTS-STARTPTS,drawbox=c=black:t=fill,"
+                    f"tpad=stop_duration={duration:.7f},trim=duration={duration:.7f}[video]"]
+        return [f"[0:a:0]atrim=end=0,asetpts=PTS-STARTPTS{stereo},apad=whole_dur={duration:.7f}[audio]"]
+    for i, (at, start, end) in enumerate(clips):
+        spec = f"start={start-offset:.7f}:end={end-offset:.7f}"
+        until = clips[i+1][0] if i+1 < len(clips) else duration
+        lead = at if not i else 0
+        if video:
+            chain = f"[0:V:0]trim={spec},setpts=PTS-STARTPTS"
+            gap = max(0, until - at - (end - start))
+            if lead or gap > 1e-6:
+                chain += f",tpad=start_duration={lead:.7f}:stop_duration={gap:.7f}"
+            label = f"[v{i}]"
+        else:
+            chain = f"[0:a:0]atrim={spec},asetpts=PTS-STARTPTS{stereo}"
+            if lead:
+                chain += f",adelay={lead*1000:.4f}:all=1"
+            # Also fill silence if the source audio ends before the picture.
+            chain += f",apad=whole_dur={until-at+lead:.7f}"
+            label = f"[a{i}]"
+        filters.append(chain + label)
+        labels.append(label)
+    target = "v=1:a=0[video]" if video else "v=0:a=1[audio]"
+    filters.append("".join(labels) + f"concat=n={len(clips)}:{target}")
+    return filters
+
+
 def export_args(source, edit, output):
     kind = export_format(edit)
     sound_only = kind in AUDIO
@@ -57,32 +117,19 @@ def export_args(source, edit, output):
         raise ValueError("沒有影像軌")
     if sound_only and not audio:
         raise ExportError("這支影片沒有聲音，無法匯出聲音檔。")
-    ranges = edit["ranges"]
-    if not ranges or len(ranges) > 500:
-        raise ValueError("片段數量須介於 1 到 500")
-    filters, inputs = [], []
-    # Opus rejects some surround layouts, so only MP4 and MOV keep them.
-    stereo = "" if kind in ("mp4", "mov") else ",aformat=channel_layouts=mono|stereo"
-    offset = ranges[0][0]
-    duration = previous = 0
-    for i, (start, end) in enumerate(ranges):
-        if not (previous <= start < end < 1e8):
-            raise ValueError("片段時間無效")
-        previous = end
-        duration += end - start
-        spec = f"start={start-offset:.7f}:end={end-offset:.7f}"
-        if not sound_only:
-            filters.append(f"[0:V:0]trim={spec},setpts=PTS-STARTPTS[v{i}]")
-            inputs.append(f"[v{i}]")
-        if audio:
-            # Without a picture, concat cannot tell that a clip's sound ends early.
-            pad = f",apad=whole_dur={end-start:.7f}" if sound_only else ""
-            filters.append(f"[0:a:0]atrim={spec},asetpts=PTS-STARTPTS{stereo}{pad}[a{i}]")
-            inputs.append(f"[a{i}]")
-    filters.append("".join(inputs) + f"concat=n={len(ranges)}:v={int(not sound_only)}:a={int(audio)}" +
-                   ("" if sound_only else "[video]") + ("[audio]" if audio else ""))
+    pictures, sounds, duration = timeline(edit)
+    used = ([] if sound_only else pictures) + (sounds if audio else [])
+    offset = min((start for _, start, _ in used), default=0)
+    last = max((end for _, _, end in used), default=1)
+    filters = []
+    if not sound_only:
+        filters.extend(track_filters(pictures, duration, offset, True, ""))
+    if audio:
+        # Opus rejects some surround layouts, so only MP4 and MOV keep them.
+        stereo = "" if kind in ("mp4", "mov") else ",aformat=channel_layouts=mono|stereo"
+        filters.extend(track_filters(sounds, duration, offset, False, stereo))
     args = ["ffmpeg", "-nostdin", "-v", "error", "-progress", "pipe:1", *MEDIA,
-            "-ss", f"{offset:.7f}", "-t", f"{previous-offset:.7f}", "-i", source, "-filter_complex"]
+            "-ss", f"{offset:.7f}", "-t", f"{last-offset:.7f}", "-i", source, "-filter_complex"]
     if sound_only:
         args += [";".join(filters), "-map", "[audio]", *AUDIO[kind]]
         if kind != "wav":
@@ -163,6 +210,12 @@ class Handler(BaseHTTPRequestHandler):
             edit = json.loads(self.headers["X-FrameCut"])
             output = source.with_name("output." + export_format(edit))
             args, duration = export_args(source, edit, output)
+            # Windows command lines cannot hold a graph for hundreds of clips.
+            graph = args.index("-filter_complex")
+            if len(args[graph+1]) > 28000:
+                script = source.with_name("filters.txt")
+                script.write_text(args[graph+1], encoding="utf-8")
+                args[graph:graph+2] = ["-/filter_complex", script]
             with sp.Popen(args, stdout=sp.PIPE) as proc:
                 try:
                     for line in proc.stdout:
