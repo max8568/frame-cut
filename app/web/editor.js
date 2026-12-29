@@ -123,9 +123,17 @@ function syncMedia(force=false) {
     const el=k==='video'?video:sound
     const c=clipAt(state[k],t)
     if(k==='video') video.style.visibility=c?'visible':'hidden'
-    if(!c || c.muted){el.pause();continue}
+    if(!c || c.muted){
+      el.pause()
+      // Wait at the next clip so that playback leaves the gap without a slow seek.
+      const next=state[k].find(c=>!c.muted && c.at>t)
+      if(next && !el.seeking && Math.abs(el.currentTime-next.from)>.01)el.currentTime=next.from
+      continue
+    }
     const source=c.from+(t-c.at)
-    if(force || (!el.seeking && Math.abs(el.currentTime-source)>.08))el.currentTime=source
+    // The sound falls behind while it seeks. A tight limit would make it seek forever.
+    const limit=k==='audio'?.25:.08
+    if(force || (!el.seeking && Math.abs(el.currentTime-source)>limit))el.currentTime=source
     if(playing && el.paused && !el.ended) {
       el.play().catch(err=>{
         if(playing && err.name!=='AbortError'){pause();notify('無法播放，請確認影片格式。')}
