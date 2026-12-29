@@ -40,7 +40,7 @@ button:hover,select:hover{background:var(--hover)}
 button:disabled{opacity:.36;cursor:default;background:transparent}
 .primary,.outline,.tint{padding:0 16px;min-height:39px}
 .outline{border:1px solid var(--border)}
-.primary,.primary:disabled{background:var(--accent);color:var(--bg)}
+.primary,.primary:hover,.primary:disabled{background:var(--accent);color:var(--bg)}
 .tint,[data-ratio][aria-pressed=true],[data-choice][aria-pressed=true]{background:var(--sel);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 22%,transparent)}
 .primary:hover,.tint:hover{filter:brightness(.94)}
 header{border-bottom:1px solid var(--border)}
